@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+:root {
+  --background: #090a0d;
+  --foreground: #f5f5f5;
+
+  --primary: #d4ff3f;
+  --primary-dark: #b7df2e;
+
+  --surface: #14161b;
+  --surface-hover: #1d2027;
+
+  --border: #292c33;
+  --muted: #92969f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  touch-action: pan-x pan-y;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  touch-action: pan-x pan-y;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+input,
+select,
+textarea,
+button {
+  box-sizing: border-box;
+  font-size: max(16px, 1rem) !important;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--primary);
+  color: #090a0d;
+}
+
+.success-copy-enter {
+  animation: success-copy-enter 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.card-reveal-stage {
+  position: relative;
+  width: 100%;
+  min-height: 680px;
+  perspective: 1200px;
+}
+
+.revealed-card {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(390px) scale(0.54);
+  transform-origin: 50% 95%;
+}
+
+.revealed-card.is-revealed {
+  animation: card-emerge 1350ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+  pointer-events: auto;
+}
+
+.reveal-envelope {
+  position: absolute;
+  z-index: 8;
+  bottom: 38px;
+  left: 50%;
+  width: min(78%, 280px);
+  height: 164px;
+  opacity: 0;
+  transform: translateX(-50%);
+  transform-style: preserve-3d;
+  animation: envelope-arrive 560ms cubic-bezier(0.2, 0.75, 0.25, 1) 320ms both;
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(152, 236, 126, 0.56);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #193b20, #0b1b10 70%);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.48), 0 0 35px rgba(54, 212, 20, 0.12);
+}
+
+.envelope-flap {
+  position: absolute;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: 72%;
+  border: 1px solid rgba(185, 255, 155, 0.64);
+  border-top: 0;
+  background: linear-gradient(155deg, #31763a, #15351d 78%);
+  clip-path: polygon(0 0, 100% 0, 50% 68%);
+  transform: rotateX(0deg);
+  transform-origin: top center;
+  backface-visibility: hidden;
+}
+
+.envelope-front {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  border: 1px solid rgba(152, 236, 126, 0.52);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #244e2b, #0e2414 72%);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+}
+
+.envelope-seal {
+  position: absolute;
+  z-index: 11;
+  top: 54%;
+  left: 50%;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(202, 255, 180, 0.85);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #51dc38, #178124);
+  box-shadow: 0 0 24px rgba(54, 212, 20, 0.38);
+  color: #061706;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  transform: translate(-50%, -50%);
+}
+
+.card-reveal-stage.is-revealed .envelope-flap {
+  animation: envelope-open 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.card-reveal-stage.is-revealed .reveal-envelope {
+  animation: envelope-away 700ms ease-in 780ms both;
+}
+
+@keyframes success-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes envelope-arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 22px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes envelope-open {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(180deg);
+  }
+}
+
+@keyframes envelope-away {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 20px) scale(0.92);
+    visibility: hidden;
+  }
+}
+
+@keyframes card-emerge {
+  0% {
+    opacity: 0;
+    filter: drop-shadow(0 0 0 rgba(54, 212, 20, 0));
+    transform: translateY(390px) scale(0.54);
+  }
+  55% {
+    opacity: 1;
+    filter: drop-shadow(0 0 32px rgba(54, 212, 20, 0.34));
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 0 rgba(54, 212, 20, 0));
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-copy-enter,
+  .reveal-envelope,
+  .revealed-card,
+  .revealed-card.is-revealed,
+  .card-reveal-stage.is-revealed .envelope-flap {
+    animation: none !important;
+  }
+
+  .card-reveal-stage {
+    min-height: 0;
+  }
+
+  .revealed-card {
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .reveal-envelope {
+    display: none;
+  }
+}
