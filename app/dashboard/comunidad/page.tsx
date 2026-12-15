@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import { MessageCircle, Share2, Users } from "lucide-react";
 
-import FeatureEmptyState from "@/src/components/dashboard/feature-empty-state";
 import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
+import PlayerAwardVoting, {
+  type AwardCandidate,
+  type AwardPoll,
+} from "@/src/components/dashboard/player-award-voting";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 
@@ -15,8 +18,27 @@ export default function CommunityPage() {
 }
 
 async function CommunityContent() {
-  const { profile } = await getAuthenticatedPlayer();
+  const { profile, supabase } = await getAuthenticatedPlayer();
   const nickname = profile.nickname?.trim() || "Jugador";
+  const [expertResult, matchResult] = await Promise.all([
+    supabase.rpc("get_player_award_candidates", { p_award_type: "expert_player" }),
+    supabase.rpc("get_player_award_candidates", { p_award_type: "match_player" }),
+  ]);
+  const polls: AwardPoll[] = [
+    {
+      type: "expert_player",
+      title: "Jugador experto",
+      description: "Reconoce a quien destaca por su técnica, criterio y compromiso.",
+      candidates: (expertResult.data ?? []) as AwardCandidate[],
+    },
+    {
+      type: "match_player",
+      title: "Jugador del partido",
+      description: "Vota por quien tuvo el mejor rendimiento futbolístico de la semana.",
+      candidates: (matchResult.data ?? []) as AwardCandidate[],
+    },
+  ];
+  const votingReady = !expertResult.error && !matchResult.error;
 
   return (
     <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
@@ -39,13 +61,10 @@ async function CommunityContent() {
           </article>
         </div>
 
-        <FeatureEmptyState
-          icon={Users}
-          eyebrow="Vestuario social"
-          title="La conversación empieza pronto"
-          description="La interfaz de comunidad ya está preparada. Las publicaciones y reacciones todavía no se guardan porque el proyecto aún no tiene un feed conectado a Supabase."
-          footer="Cuando se conecte el feed, aquí verás publicaciones reales de los jugadores de tu academia."
-        />
+        <PlayerAwardVoting polls={polls} storageReady={votingReady} />
+        <div className="mt-4 rounded-2xl border border-white/[.06] bg-[#101610] p-4 text-xs leading-5 text-gray-500">
+          Las publicaciones y reacciones del vestuario aún no se guardan; la votación semanal sí se registra en Supabase.
+        </div>
       </div>
     </main>
   );

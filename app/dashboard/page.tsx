@@ -31,9 +31,10 @@ async function DashboardContent() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/");
 
-  const [profileResult, statsResult] = await Promise.all([
+  const [profileResult, statsResult, awardsResult] = await Promise.all([
     supabase.from("profiles").select("nickname, position, avatar_url, onboarding_completed").eq("id", user.id).maybeSingle(),
     supabase.from("player_stats").select("pace, shooting, passing, dribbling, defending, physical").eq("player_id", user.id).single(),
+    supabase.rpc("get_player_award_status"),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: stats, error: statsError } = statsResult;
@@ -47,6 +48,14 @@ async function DashboardContent() {
   const playerStats: PlayerStats = { ...rating.attributes, overall: rating.overall };
   const nextTier = getNextPlayerTier(rating.overall);
   const tierProgress = getTierProgress(rating.overall);
+  const awardRows = (awardsResult.data ?? []) as { award_type: string; provisional: boolean }[];
+  const hasExpertAward = awardRows.some((award) => award.award_type === "expert_player");
+  const hasMatchAward = awardRows.some((award) => award.award_type === "match_player");
+  const specialAwards = [
+    hasExpertAward ? "MVP · EXPERTO" : "",
+    hasMatchAward ? "MVP · PARTIDO" : "",
+  ].filter(Boolean);
+  const specialAward = specialAwards.length > 0 ? specialAwards.join(" · ") : undefined;
   const nickname = profile.nickname?.trim() || "Jugador";
   const bestAttribute = Object.entries(rating.attributes).sort((a, b) => b[1] - a[1])[0];
   const attributeLabels: Record<string, string> = { pace: "Ritmo", shooting: "Tiro", passing: "Pase", dribbling: "Regate", defending: "Defensa", physical: "Físico" };
@@ -65,7 +74,7 @@ async function DashboardContent() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)] xl:gap-7">
           <aside className="mx-auto w-full max-w-[350px] space-y-4 lg:mx-0">
-            <PlayerCard nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
+            <PlayerCard nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={specialAward ? "MVP" : rating.rarity} specialAward={specialAward}/>
             
           </aside>
 

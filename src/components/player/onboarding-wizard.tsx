@@ -28,10 +28,12 @@ import {
   type PlayerRarity,
 } from "@/src/lib/player/rating";
 import { removeImageBackground } from "@/src/lib/player/remove-image-background";
+import { prepareAvatarImage } from "@/src/lib/player/prepare-avatar-image";
 
 type OnboardingProps = {
   initialNickname: string;
   initialPosition: string;
+  initialSecondaryPositions: string[];
   initialAvatar: string;
 };
 
@@ -177,6 +179,7 @@ const initialStats: PlayerStats = {
 export default function OnboardingWizard({
   initialNickname,
   initialPosition,
+  initialSecondaryPositions,
   initialAvatar,
 }: OnboardingProps) {
   const router = useRouter();
@@ -186,9 +189,17 @@ export default function OnboardingWizard({
   const [nickname, setNickname] = useState(initialNickname);
   
   // Posiciones seleccionadas (máximo 3) y la posición principal
-  const [selectedPositions, setSelectedPositions] = useState<PlayerPosition[]>(
-    isPlayerPosition(initialPosition) ? [initialPosition] : []
-  );
+  const [selectedPositions, setSelectedPositions] = useState<PlayerPosition[]>(() => {
+    const secondaryPositions = initialSecondaryPositions
+      .filter(isPlayerPosition)
+      .filter((position) => position !== initialPosition)
+      .slice(0, 2);
+
+    return [
+      ...(isPlayerPosition(initialPosition) ? [initialPosition] : []),
+      ...secondaryPositions,
+    ];
+  });
   const [primaryPosition, setPrimaryPosition] = useState<PlayerPosition | "">(
     isPlayerPosition(initialPosition) ? initialPosition : ""
   );
@@ -197,6 +208,7 @@ export default function OnboardingWizard({
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState(initialAvatar);
   const [backgroundRemoved, setBackgroundRemoved] = useState(false);
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
   const [processingBackground, setProcessingBackground] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -211,6 +223,12 @@ export default function OnboardingWizard({
   const [rarity, setRarity] = useState<PlayerRarity>("BRONZE");
 
   useEffect(() => {
+    return () => {
+      if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
+    };
+  }, [photoPreview]);
+
+  useEffect(() => {
     if (!created) return;
 
     const revealDelay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -220,32 +238,32 @@ export default function OnboardingWizard({
     return () => window.clearTimeout(revealTimer);
   }, [created]);
 
-  function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+  async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    if (preparingPhoto || processingBackground || loading) return;
     setError("");
 
     const file = e.target.files?.[0];
     if (!file) return;
+    e.currentTarget.value = "";
+    setPreparingPhoto(true);
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (!allowedTypes.includes(file.type)) {
-      setError("Selecciona una imagen JPG, PNG o WEBP.");
-      return;
+    try {
+      const preparedPhoto = await prepareAvatarImage(file);
+      setPhoto(preparedPhoto);
+      setPhotoPreview(URL.createObjectURL(preparedPhoto));
+      setBackgroundRemoved(false);
+    } catch (photoError) {
+      setError(
+        getErrorMessage(photoError) ??
+          "No se pudo preparar la fotografía. Prueba con una imagen JPG, PNG, WEBP o HEIC."
+      );
+    } finally {
+      setPreparingPhoto(false);
     }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setError("La fotografía no puede superar los 5 MB.");
-      return;
-    }
-
-    if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
-    setPhoto(file);
-    setPhotoPreview(URL.createObjectURL(file));
-    setBackgroundRemoved(false);
   }
 
   async function handleRemoveBackground() {
-    if (!photo || processingBackground) return;
+    if (!photo || processingBackground || preparingPhoto) return;
 
     setError("");
     setProcessingBackground(true);
@@ -253,7 +271,6 @@ export default function OnboardingWizard({
     try {
       const processedPhoto = await removeImageBackground(photo);
       const processedPreview = URL.createObjectURL(processedPhoto);
-      if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
       setPhotoPreview(processedPreview);
       setPhoto(processedPhoto);
       setBackgroundRemoved(true);
@@ -322,6 +339,10 @@ export default function OnboardingWizard({
         setError("Debes definir cuál es tu posición principal.");
         return;
       }
+      if (!selectedPositions.includes(primaryPosition)) {
+        setError("Tu posición principal debe estar entre las posiciones seleccionadas.");
+        return;
+      }
     }
 
     setStep((current) => Math.min(current + 1, 3));
@@ -334,6 +355,23 @@ export default function OnboardingWizard({
 
   async function createPlayerCard() {
     setError("");
+
+    if (
+      selectedPositions.length < 1 ||
+      selectedPositions.length > 3 ||
+      !isPlayerPosition(primaryPosition) ||
+      !selectedPositions.includes(primaryPosition)
+    ) {
+      setStep(2);
+      setError("Selecciona hasta 3 posiciones y define una como principal.");
+      return;
+    }
+
+    if (!photoPreview) {
+      setError("Selecciona una fotografía para crear tu carta.");
+      return;
+    }
+
     setLoading(true);
 
     let uploadedPath: string | null = null;
@@ -420,47 +458,21 @@ export default function OnboardingWizard({
 
       if (!stats) {
         currentStep = "crear las estadísticas iniciales";
-        const defaultAttributes: PlayerAttributes = {
-          pace: 50,
-          shooting: 50,
-          passing: 50,
-          dribbling: 50,
-          defending: 50,
-          physical: 50,
-        };
-        const initialRating = calculatePlayerRating(
-          selectedPrimaryPosition,
-          defaultAttributes
+        const { data: createdStats, error: createStatsError } = await supabase.rpc(
+          "initialize_player_stats"
         );
-        const { data: createdStats, error: createStatsError } = await supabase
-          .from("player_stats")
-          .insert({
-            player_id: user.id,
-            ...defaultAttributes,
-            overall: initialRating.overall,
-            rarity: initialRating.rarity,
-          })
-          .select("pace, shooting, passing, dribbling, defending, physical")
-          .single();
 
-        if (createStatsError?.code === "23505") {
-          // Another request may have initialized the row at the same time.
-          const { data: existingStats, error: reloadError } = await supabase
-            .from("player_stats")
-            .select("pace, shooting, passing, dribbling, defending, physical")
-            .eq("player_id", user.id)
-            .maybeSingle();
-
-          if (reloadError || !existingStats) {
-            throw reloadError ?? createStatsError;
-          }
-
-          stats = existingStats;
-        } else if (createStatsError) {
-          throw createStatsError;
-        } else {
-          stats = createdStats;
+        if (createStatsError?.code === "PGRST202" || createStatsError?.code === "42883") {
+          throw new Error(
+            "Falta aplicar supabase/migrations/20261215_player_stats_permissions.sql en Supabase."
+          );
         }
+        if (createStatsError) throw createStatsError;
+        if (!createdStats || typeof createdStats !== "object" || Array.isArray(createdStats)) {
+          throw new Error("Supabase no devolvió las estadísticas iniciales del jugador.");
+        }
+
+        stats = createdStats as NonNullable<typeof initialStats>;
       }
 
       if (!stats) {
@@ -524,6 +536,7 @@ export default function OnboardingWizard({
 
       setRarity(rating.rarity);
       setAvatar(finalAvatar);
+      setPhotoPreview(finalAvatar);
       setCreated(true);
 
     } catch (err) {
@@ -542,10 +555,15 @@ export default function OnboardingWizard({
       }
 
       const errorMessage = getErrorMessage(err);
+      const uploadBucketMissing =
+        currentStep === "subir la fotografía" &&
+        errorMessage?.toLowerCase().includes("bucket not found");
       setError(
-        errorMessage
-          ? `No fue posible ${currentStep}: ${errorMessage}`
-          : `No fue posible ${currentStep}.`
+        uploadBucketMissing
+          ? "Falta crear el bucket player-avatars en Supabase. Aplica la migración supabase/migrations/20261201_create_player_avatars_bucket.sql y vuelve a intentarlo."
+          : errorMessage
+            ? `No fue posible ${currentStep}: ${errorMessage}`
+            : `No fue posible ${currentStep}.`
       );
     } finally {
       setLoading(false);
@@ -737,15 +755,15 @@ export default function OnboardingWizard({
 
               <div
                 aria-label="Cancha vertical: selecciona una posición"
-                className="relative mx-auto mt-4 aspect-[3/4] w-full max-w-[420px] overflow-hidden rounded-2xl border border-white/10 bg-transparent"
+                className="relative mx-auto mt-4 aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-2xl border border-white/50 bg-[#14532d]"
               >
-                <div aria-hidden="true" className="pointer-events-none absolute inset-[4%] rounded-[12%] border border-white/20" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-[25%] top-[4%] h-[16%] border border-t-0 border-white/20" />
-                <div aria-hidden="true" className="pointer-events-none absolute left-[38%] top-[4%] h-[5%] w-[24%] rounded-b-sm border border-t-0 border-white/20" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-[25%] bottom-[4%] h-[16%] border border-b-0 border-white/20" />
-                <div aria-hidden="true" className="pointer-events-none absolute bottom-[4%] left-[38%] h-[5%] w-[24%] rounded-t-sm border border-b-0 border-white/20" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-[4%] top-1/2 border-t border-white/20" />
-                <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[19%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-[4%] rounded-[12%] border border-white/55" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-[25%] top-[4%] h-[16%] border border-t-0 border-white/55" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-[38%] top-[4%] h-[5%] w-[24%] rounded-b-sm border border-t-0 border-white/55" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-[25%] bottom-[4%] h-[16%] border border-b-0 border-white/55" />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-[4%] left-[38%] h-[5%] w-[24%] rounded-t-sm border border-b-0 border-white/55" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-[4%] top-1/2 border-t border-white/55" />
+                <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[19%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/55" />
                 <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/30" />
 
                 {positions.map((item) => {
@@ -788,6 +806,12 @@ export default function OnboardingWizard({
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-gray-300" aria-label="Leyenda de posiciones">
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-amber-100 bg-amber-300" />Principal</span>
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-white bg-[#36D414]" />Seleccionada</span>
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-white bg-white/20" />Disponible</span>
               </div>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -852,9 +876,12 @@ export default function OnboardingWizard({
                 className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#36D414]/40 bg-[#111711] p-6 transition hover:border-[#36D414] hover:bg-[#36D414]/5"
               >
                 {photoPreview ? (
-                  <img
+                  <Image
                     src={photoPreview}
                     alt="Vista previa de la fotografía"
+                    width={112}
+                    height={144}
+                    unoptimized
                     className="mb-4 h-36 w-28 rounded-xl border border-[#36D414]/30 object-cover shadow-md"
                   />
                 ) : (
@@ -866,13 +893,14 @@ export default function OnboardingWizard({
                   {photoPreview ? "Cambiar fotografía" : "Seleccionar fotografía"}
                 </span>
                 <span className="mt-1 text-center text-[10px] text-gray-500">
-                  JPG, PNG o WEBP · Máximo 5 MB
+                  JPG, PNG, WEBP o HEIC · Máximo 20 MB
                 </span>
                 <input
                   id="avatar"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif"
                   onChange={handlePhotoChange}
+                  disabled={preparingPhoto || processingBackground || loading}
                   className="sr-only"
                 />
               </label>
@@ -880,12 +908,14 @@ export default function OnboardingWizard({
               <button
                 type="button"
                 onClick={handleRemoveBackground}
-                disabled={!photo || backgroundRemoved || processingBackground || loading}
+                disabled={!photo || backgroundRemoved || processingBackground || preparingPhoto || loading}
                 className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#36D414]/30 bg-[#36D414]/5 px-4 text-xs font-bold text-[#8af77a] transition hover:bg-[#36D414]/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Sparkles size={15} />
-                {processingBackground
-                  ? "QUITANDO EL FONDO..."
+                {preparingPhoto
+                  ? "OPTIMIZANDO FOTO..."
+                  : processingBackground
+                    ? "QUITANDO EL FONDO..."
                   : backgroundRemoved
                     ? "FONDO ELIMINADO"
                     : "QUITAR FONDO DE LA FOTO"}
@@ -939,11 +969,16 @@ export default function OnboardingWizard({
               <button
                 type="button"
                 onClick={createPlayerCard}
-                disabled={loading || processingBackground || !photoPreview}
+                disabled={loading || preparingPhoto || processingBackground || !photoPreview}
                 className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#36D414] text-xs font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(54,212,20,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#48e51d] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {processingBackground ? "PROCESANDO FOTO..." : loading ? "CREANDO..." : "CREAR MI CARTA"}
-                {!loading && !processingBackground && <Sparkles size={16} />}
+                {preparingPhoto
+                  ? "OPTIMIZANDO FOTO..."
+                  : processingBackground
+                    ? "PROCESANDO FOTO..."
+                    : loading
+                      ? "CREANDO..."
+                      : "CREAR MI CARTA"}
                 {!loading && !processingBackground && <Sparkles size={16} />}
               </button>
             )}

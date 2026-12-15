@@ -39,8 +39,7 @@ body {
 
 input,
 select,
-textarea,
-button {
+textarea {
   box-sizing: border-box;
   font-size: max(16px, 1rem) !important;
 }

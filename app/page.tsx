@@ -62,11 +62,15 @@ export default function AuthPage() {
       const supabase = createClient();
 
       if (mode === "register") {
+        const callbackUrl = new URL("/auth/callback", window.location.origin);
+        callbackUrl.searchParams.set("next", "/onboarding");
+        callbackUrl.searchParams.set("welcome", "1");
+
         const { data, error } = await supabase.auth.signUp({
           email: normalizeEmail(email),
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            emailRedirectTo: callbackUrl.toString(),
           },
         });
 

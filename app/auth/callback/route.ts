@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/src/lib/supabase/server";
+import { sendWelcomeEmail } from "@/src/lib/resend";
 import { getUserDestination } from "../get-user-destination";
 
 export async function GET(request: NextRequest) {
@@ -7,6 +8,7 @@ export async function GET(request: NextRequest) {
 
   const code = searchParams.get("code");
   const next = searchParams.get("next");
+  const shouldSendWelcomeEmail = searchParams.get("welcome") === "1";
 
   if (code) {
     const supabase = await createClient();
@@ -15,6 +17,17 @@ export async function GET(request: NextRequest) {
       await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
+      if (shouldSendWelcomeEmail) {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user?.email) {
+          try {
+            await sendWelcomeEmail(user.email, origin);
+          } catch {
+            // Email delivery must not block account confirmation or onboarding.
+          }
+        }
+      }
+
       // Resolve and compare origins so backslash-based external URLs are rejected too.
       let safeNext: string | null = null;
       if (next && next.startsWith("/") && !next.startsWith("//")) {

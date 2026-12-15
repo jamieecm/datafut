@@ -26,6 +26,7 @@ type PlayerCardProps = {
   avatarUrl: string;
   stats: PlayerStats;
   rarity?: CardRarity;
+  specialAward?: string;
 };
 
 const rarityStyles: Record<
@@ -84,6 +85,7 @@ export default function PlayerCard({
   avatarUrl,
   stats,
   rarity = "BRONZE",
+  specialAward,
 }: PlayerCardProps) {
   const style = rarityStyles[rarity];
   const TierIcon = rarity === "MVP" ? Crown : rarity === "GOLD" ? Sparkles : Star;
@@ -135,7 +137,7 @@ export default function PlayerCard({
           <div>
             <div className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white/60">
               <TierIcon size={12} style={{ color: style.accent }} />
-              <span>{style.subtitle}</span>
+              <span>{specialAward ?? style.subtitle}</span>
             </div>
             <div className="mt-1 flex items-end gap-2">
               <span
