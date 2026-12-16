@@ -77,7 +77,7 @@ const challenges: Challenge[] = [
     attribute: "physical",
     attributeLabel: "FIS",
     icon: Dumbbell,
-    color: "text-[#88ed75] bg-[#36D414]/10 border-[#88ed75]/15",
+    color: "text-[#55E8F4] bg-[#00CFE8]/10 border-[#55E8F4]/15",
   },
   {
     id: "defending_footwork",
@@ -183,15 +183,15 @@ export default function ChallengeBoard({
   return (
     <div>
       <section className="mb-5 grid gap-3 sm:grid-cols-3">
-        <article className="rounded-2xl border border-[#36D414]/20 bg-gradient-to-br from-[#173017] to-[#101610] p-4">
+        <article className="rounded-2xl border border-[#00CFE8]/20 bg-gradient-to-br from-[#111711] to-[#111711] p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-400">OVR actual</p>
-          <p className="mt-2 text-3xl font-black text-[#8af276]">{overall}<span className="ml-1 text-[10px] tracking-widest text-gray-400">OVR</span></p>
+          <p className="mt-2 text-3xl font-black text-[#55E8F4]">{overall}<span className="ml-1 text-[10px] tracking-widest text-gray-400">OVR</span></p>
         </article>
-        <article className="rounded-2xl border border-white/[0.08] bg-[#101610] p-4">
+        <article className="rounded-2xl border border-white/[0.08] bg-[#111711] p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500">Desafíos de la semana</p>
           <p className="mt-2 text-3xl font-black">{completedCount}<span className="ml-1 text-base text-gray-500">/ {challenges.length}</span></p>
         </article>
-        <article className="rounded-2xl border border-white/[0.08] bg-[#101610] p-4">
+        <article className="rounded-2xl border border-white/[0.08] bg-[#111711] p-4">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500">Recompensa total posible</p>
           <p className="mt-2 text-3xl font-black text-amber-200">+12<span className="ml-1 text-xs text-gray-500">atributos</span></p>
         </article>
@@ -203,7 +203,7 @@ export default function ChallengeBoard({
         </div>
       )}
 
-      {notice && <p role="status" className="mb-4 rounded-xl border border-[#36D414]/20 bg-[#36D414]/[0.07] p-3 text-sm text-[#baf5ae]">{notice}</p>}
+      {notice && <p role="status" className="mb-4 rounded-xl border border-[#00CFE8]/20 bg-[#00CFE8]/[0.07] p-3 text-sm text-[#B5F8FC]">{notice}</p>}
       {errorMessage && <p role="alert" className="mb-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-200">{errorMessage}</p>}
 
       <div className="mb-4 flex items-end justify-between gap-3">
@@ -220,13 +220,13 @@ export default function ChallengeBoard({
           const isMaxed = attributeValue >= 99;
 
           return (
-            <article key={challenge.id} className={`rounded-2xl border bg-[#101610] p-4 sm:p-5 ${isCompleted ? "border-[#36D414]/20" : "border-white/[0.08]"}`}>
+            <article key={challenge.id} className={`rounded-2xl border bg-[#111711] p-4 sm:p-5 ${isCompleted ? "border-[#00CFE8]/20" : "border-white/[0.08]"}`}>
               <div className="flex items-start gap-3">
                 <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${challenge.color}`}><Icon size={19} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-black">{challenge.title}</h3>
-                    {isCompleted && <span className="inline-flex items-center gap-1 rounded-full bg-[#36D414]/10 px-2 py-0.5 text-[9px] font-bold uppercase text-[#8af276]"><Check size={11} /> Completado</span>}
+                    {isCompleted && <span className="inline-flex items-center gap-1 rounded-full bg-[#00CFE8]/10 px-2 py-0.5 text-[9px] font-bold uppercase text-[#55E8F4]"><Check size={11} /> Completado</span>}
                   </div>
                   <p className="mt-1 text-xs leading-5 text-gray-400">{challenge.exercise}</p>
                 </div>
@@ -241,7 +241,7 @@ export default function ChallengeBoard({
                   type="button"
                   onClick={() => completeChallenge(challenge)}
                   disabled={!challengeStorageReady || isCompleted || isMaxed || Boolean(pendingChallenge)}
-                  className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3 text-[10px] font-black uppercase tracking-wide transition disabled:cursor-not-allowed disabled:opacity-45 ${isCompleted ? "border border-white/10 bg-white/[0.04] text-gray-500" : "bg-[#36D414] text-[#081405] hover:bg-[#52e631]"}`}
+                  className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3 text-[10px] font-black uppercase tracking-wide transition disabled:cursor-not-allowed disabled:opacity-45 ${isCompleted ? "border border-white/10 bg-white/[0.04] text-gray-500" : "bg-[#00CFE8] text-[#061A2A] hover:bg-[#28D9EC]"}`}
                 >
                   {isPending ? "GUARDANDO..." : isCompleted ? "RETO COMPLETADO" : isMaxed ? "ATRIBUTO AL MÁXIMO" : "COMPLETÉ EL EJERCICIO"}
                 </button>

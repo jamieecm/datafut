@@ -25,7 +25,7 @@ async function RankingContent() {
   const nickname = profile.nickname?.trim() || "Jugador";
 
   return (
-    <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
+    <main className="min-h-screen bg-[#090D09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
       <DashboardSubpageHeader nickname={nickname} />
       <div className="mx-auto max-w-7xl">
         <header className="mb-6">
@@ -36,7 +36,7 @@ async function RankingContent() {
 
         <section className="mb-5 grid gap-3 sm:grid-cols-3">
           {rankingTypes.map(({ label, detail, icon: Icon }) => (
-            <article key={label} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#101610] p-4">
+            <article key={label} className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-[#111711] p-4">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-300/10 text-amber-200"><Icon size={18} /></span>
               <span><span className="block text-sm font-bold">{label}</span><span className="mt-1 block text-xs text-gray-500">{detail}</span></span>
             </article>

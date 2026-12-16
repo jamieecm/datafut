@@ -16,7 +16,7 @@ export async function getUserDestination() {
   const { data: profile, error: profileError } =
     await supabase
       .from("profiles")
-      .select("onboarding_completed")
+      .select("onboarding_completed, role, team_id")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -24,7 +24,7 @@ export async function getUserDestination() {
     return "/onboarding";
   }
 
-  return profile.onboarding_completed
-    ? "/dashboard"
-    : "/onboarding";
+  if (profile.role === "owner") return "/gestion-equipo";
+  if (!profile.team_id || !profile.onboarding_completed) return "/onboarding";
+  return profile.role === "coach" ? "/dashboard/tecnico" : "/dashboard";
 }

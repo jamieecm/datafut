@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
         {/* Encabezado en horizontal */}
         <div className="mb-6 flex items-center gap-4">
           {/* Icono */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#36D414]/10 text-[#36D414]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00CFE8]/10 text-[#00CFE8]">
             <LockKeyhole size={24} />
           </div>
 
@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#36D414] focus:ring-2 focus:ring-[#36D414]/10"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#00CFE8] focus:ring-2 focus:ring-[#00CFE8]/10"
               />
             </div>
           </div>
@@ -134,7 +134,7 @@ export default function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#36D414] focus:ring-2 focus:ring-[#36D414]/10"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#00CFE8] focus:ring-2 focus:ring-[#00CFE8]/10"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export default function ResetPasswordPage() {
           {success && (
             <p 
               role="status" 
-              className="w-full rounded-lg border border-[#36D414]/20 bg-[#36D414]/10 p-3 text-sm leading-5 text-[#8CF56D]"
+              className="w-full rounded-lg border border-[#00CFE8]/20 bg-[#00CFE8]/10 p-3 text-sm leading-5 text-[#55E8F4]"
             >
               {success}
             </p>
@@ -163,7 +163,7 @@ export default function ResetPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36D414] text-sm font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(54,212,20,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#48e51d] hover:shadow-[0_8px_25px_rgba(54,212,20,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00CFE8] text-sm font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(0, 207, 232,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#28D9EC] hover:shadow-[0_8px_25px_rgba(0, 207, 232,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               "ACTUALIZANDO..."
@@ -179,7 +179,7 @@ export default function ResetPasswordPage() {
 
       {/* Footer ubicado exactamente abajo del formulario */}
       <footer className="mt-6 text-center text-[11px] text-gray-600">
-        <p>© 2027 Academia Fútbol.<br />Todos los derechos reservados.</p>
+        <p>© Datafut. Todos los derechos reservados.</p>
       </footer>
     </main>
   );

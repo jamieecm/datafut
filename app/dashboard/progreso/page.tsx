@@ -61,7 +61,7 @@ async function ProgressContent() {
   const tierProgress = getTierProgress(rating.overall);
 
   return (
-    <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
+    <main className="min-h-screen bg-[#090D09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
       <DashboardSubpageHeader nickname={profile.nickname?.trim() || "Jugador"} />
       <div className="mx-auto max-w-5xl">
         <header className="mb-7">
@@ -75,19 +75,19 @@ async function ProgressContent() {
         </header>
 
         <section className="grid gap-3 sm:grid-cols-3">
-          <article className="rounded-2xl border border-[#36D414]/20 bg-gradient-to-br from-[#173017] to-[#101610] p-5">
+          <article className="rounded-2xl border border-[#00CFE8]/20 bg-gradient-to-br from-[#111711] to-[#111711] p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-gray-400">Valoración actual</p>
-            <p className="mt-2 text-5xl font-black leading-none text-[#8af276]">{rating.overall}<span className="ml-2 text-xs tracking-widest text-gray-400">OVR</span></p>
+            <p className="mt-2 text-5xl font-black leading-none text-[#55E8F4]">{rating.overall}<span className="ml-2 text-xs tracking-widest text-gray-400">OVR</span></p>
             <p className="mt-3 text-xs text-gray-400">Calculada para tu posición principal</p>
           </article>
-          <article className="rounded-2xl border border-white/[0.08] bg-[#101610] p-5">
+          <article className="rounded-2xl border border-white/[0.08] bg-[#111711] p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-gray-400">Mejor atributo</p>
             <div className="mt-3 flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-400/10 text-xs font-black text-sky-300">{ranked[0].short}</span>
               <div><p className="font-bold">{ranked[0].label}</p><p className="text-xs text-gray-400">{ranked[0].value} / 99</p></div>
             </div>
           </article>
-          <article className="rounded-2xl border border-white/[0.08] bg-[#101610] p-5">
+          <article className="rounded-2xl border border-white/[0.08] bg-[#111711] p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-gray-400">Siguiente categoría</p>
             <div className="mt-3 flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-300/10 text-amber-200"><Award size={18} /></span>
@@ -96,7 +96,7 @@ async function ProgressContent() {
           </article>
         </section>
 
-        <section className="mt-5 rounded-2xl border border-white/[0.08] bg-[#101610] p-5 sm:p-7">
+        <section className="mt-5 rounded-2xl border border-white/[0.08] bg-[#111711] p-5 sm:p-7">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#73e563]"><Target size={14} /> Perfil técnico</p><h2 className="mt-2 text-xl font-black">Atributos del jugador</h2></div>
             <p className="text-[11px] text-gray-400">Escala de valoración · 1 a 99</p>
@@ -113,8 +113,8 @@ async function ProgressContent() {
           </div>
         </section>
 
-        <section className="mt-5 rounded-2xl border border-[#36D414]/15 bg-[#36D414]/[0.04] p-5">
-          <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#36D414]/10 text-[#78eb68]"><TrendingUp size={18} /></span><div><h2 className="font-bold">Progreso hacia la siguiente carta</h2><div className="mt-3 flex items-center justify-between text-xs text-gray-400"><span>OVR {rating.overall}</span><span>{nextTier ? `${nextTier.threshold} OVR · ${nextTier.label}` : "Oro alcanzado"}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#36D414] to-[#b2ff72]" style={{ width: `${tierProgress}%` }} /></div><p className="mt-2 flex items-center gap-1 text-[11px] text-gray-400"><ArrowUpRight size={13} /> Tu OVR depende de tus atributos y posición principal.</p></div></div>
+        <section className="mt-5 rounded-2xl border border-[#00CFE8]/15 bg-[#00CFE8]/[0.04] p-5">
+          <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#00CFE8]/10 text-[#55E8F4]"><TrendingUp size={18} /></span><div><h2 className="font-bold">Progreso hacia la siguiente carta</h2><div className="mt-3 flex items-center justify-between text-xs text-gray-400"><span>OVR {rating.overall}</span><span>{nextTier ? `${nextTier.threshold} OVR · ${nextTier.label}` : "Oro alcanzado"}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#00CFE8] to-[#A0F4FA]" style={{ width: `${tierProgress}%` }} /></div><p className="mt-2 flex items-center gap-1 text-[11px] text-gray-400"><ArrowUpRight size={13} /> Tu OVR depende de tus atributos y posición principal.</p></div></div>
         </section>
       </div>
     </main>

@@ -7,7 +7,7 @@ export default function RouteLoadingSkeleton({
     <main
       role="status"
       aria-live="polite"
-      className="min-h-screen bg-[#080c09] px-4 py-8 pb-32 text-white sm:px-6"
+      className="min-h-screen bg-[#090D09] px-4 py-8 pb-32 text-white sm:px-6"
     >
       <div className="mx-auto max-w-7xl">
         <p className="mb-8 text-sm font-semibold text-gray-400">{message}</p>

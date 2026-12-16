@@ -35,6 +35,9 @@ type OnboardingProps = {
   initialPosition: string;
   initialSecondaryPositions: string[];
   initialAvatar: string;
+  teamName: string;
+  teamLogo: string;
+  teamPrimaryColor?: string;
 };
 
 function getErrorMessage(error: unknown): string | null {
@@ -181,6 +184,9 @@ export default function OnboardingWizard({
   initialPosition,
   initialSecondaryPositions,
   initialAvatar,
+  teamName,
+  teamLogo,
+  teamPrimaryColor,
 }: OnboardingProps) {
   const router = useRouter();
 
@@ -574,13 +580,13 @@ export default function OnboardingWizard({
   if (created) {
     return (
       <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#090D09] px-4 py-10 text-white sm:px-6">
-        <div className="pointer-events-none absolute -left-40 top-1/4 h-[400px] w-[400px] rounded-full bg-[#36D414]/10 blur-[130px]" />
-        <div className="pointer-events-none absolute -bottom-40 right-0 h-[400px] w-[400px] rounded-full bg-[#36D414]/10 blur-[150px]" />
+        <div className="pointer-events-none absolute -left-40 top-1/4 h-[400px] w-[400px] rounded-full bg-[#00CFE8]/10 blur-[130px]" />
+        <div className="pointer-events-none absolute -bottom-40 right-0 h-[400px] w-[400px] rounded-full bg-[#00CFE8]/10 blur-[150px]" />
 
         <div className="relative z-10 w-full max-w-[440px]">
           <div className="success-copy-enter mb-2 text-center">
-            <p className="text-xs font-black tracking-[0.3em] text-[#36D414]">
-              ACADEMIA FÚTBOL AF
+            <p className="text-xs font-black tracking-[0.3em] text-[#00CFE8]">
+              {teamName.toUpperCase()}
             </p>
             <h1 className="mt-3 text-3xl font-black uppercase sm:text-4xl">
               ¡TU CARTA ESTÁ LISTA!
@@ -607,13 +613,16 @@ export default function OnboardingWizard({
                 position={primaryPosition as PlayerPosition}
                 avatarUrl={avatar}
                 stats={playerStats}
+                teamName={teamName}
+                teamLogoUrl={teamLogo}
+                teamPrimaryColor={teamPrimaryColor}
                 rarity={rarity}
               />
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-[#36D414]/20 bg-[#36D414]/5 p-4 text-center">
-            <Sparkles className="mx-auto mb-2 text-[#36D414]" size={22} />
+          <div className="mt-6 rounded-2xl border border-[#00CFE8]/20 bg-[#00CFE8]/5 p-4 text-center">
+            <Sparkles className="mx-auto mb-2 text-[#00CFE8]" size={22} />
             <p className="font-bold">Tu historia comienza hoy.</p>
             <p className="mt-1 text-xs text-gray-400">
               Esta es tu primera carta. Posición principal: {primaryPosition}.
@@ -631,7 +640,7 @@ export default function OnboardingWizard({
               router.replace("/dashboard");
               router.refresh();
             }}
-            className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#36D414] font-black uppercase tracking-wide text-black transition hover:bg-[#48e51d]"
+            className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#00CFE8] font-black uppercase tracking-wide text-black transition hover:bg-[#28D9EC]"
           >
             Entrar a mi dashboard
             <ArrowRight size={20} />
@@ -644,27 +653,27 @@ export default function OnboardingWizard({
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#090D09] px-4 py-10 text-white sm:px-6">
       {/* Destellos de luz ambiental de fondo */}
-      <div className="pointer-events-none absolute -left-40 top-1/4 h-[400px] w-[400px] rounded-full bg-[#36D414]/10 blur-[130px]" />
-      <div className="pointer-events-none absolute -bottom-40 right-0 h-[400px] w-[400px] rounded-full bg-[#36D414]/10 blur-[150px]" />
+      <div className="pointer-events-none absolute -left-40 top-1/4 h-[400px] w-[400px] rounded-full bg-[#00CFE8]/10 blur-[130px]" />
+      <div className="pointer-events-none absolute -bottom-40 right-0 h-[400px] w-[400px] rounded-full bg-[#00CFE8]/10 blur-[150px]" />
 
       <div className="relative z-10 w-full max-w-[440px]">
         {/* Cabecera / Identidad uniforme con Login */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-full bg-white shadow-[0_0_30px_rgba(54,212,20,0.25)]">
-            <Image
+          <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-full bg-white shadow-[0_0_30px_rgba(0, 207, 232,0.25)]">
+            {teamLogo ? <img src={teamLogo} alt={`Escudo de ${teamName}`} className="mb-4 h-20 w-20 rounded-full bg-white object-contain p-1 shadow-[0_0_30px_rgba(0, 207, 232,0.25)]"/> : <Image
               src="/escudo-academia.png"
-              alt="Escudo Academia Fútbol AF"
+              alt="Datafut"
               fill
               priority
               className="object-contain"
               sizes="80px"
-            />
+            />}
           </div>
 
           <h1 className="text-xl font-black uppercase tracking-tight">
-            Academia Fútbol
+            {teamName}
           </h1>
-          <p className="mt-1 text-xs font-bold tracking-[0.25em] text-[#36D414]">
+          <p className="mt-1 text-xs font-bold tracking-[0.25em] text-[#00CFE8]">
             CREA TU IDENTIDAD
           </p>
         </div>
@@ -672,7 +681,7 @@ export default function OnboardingWizard({
         {/* Progress */}
         <div className="mb-6">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#36D414]">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#00CFE8]">
               PASO {step} DE 3
             </span>
             <span className="text-[11px] text-gray-500">
@@ -684,7 +693,7 @@ export default function OnboardingWizard({
               <div
                 key={number}
                 className={`h-1.5 flex-1 rounded-full transition ${
-                  number <= step ? "bg-[#36D414]" : "bg-white/10"
+                  number <= step ? "bg-[#00CFE8]" : "bg-white/10"
                 }`}
               />
             ))}
@@ -697,7 +706,7 @@ export default function OnboardingWizard({
           {step === 1 && (
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#36D414]/10 text-[#36D414]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00CFE8]/10 text-[#00CFE8]">
                   <UserRound size={24} />
                 </div>
                 <div>
@@ -721,7 +730,7 @@ export default function OnboardingWizard({
                     placeholder="Ingresa tu nombre o apodo"
                     maxLength={20}
                     autoFocus
-                    className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#36D414] focus:ring-2 focus:ring-[#36D414]/10"
+                    className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#00CFE8] focus:ring-2 focus:ring-[#00CFE8]/10"
                   />
                 </div>
                 <div className="mt-2 flex justify-between text-[11px] text-gray-500">
@@ -736,7 +745,7 @@ export default function OnboardingWizard({
           {step === 2 && (
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#36D414]/10 text-[#36D414]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00CFE8]/10 text-[#00CFE8]">
                   <ShieldCheck size={24} />
                 </div>
                 <div>
@@ -750,7 +759,7 @@ export default function OnboardingWizard({
 
               <div className="mt-4 flex items-center justify-between rounded-xl bg-[#111711] p-3 text-xs border border-white/5">
                 <span className="text-gray-400">Seleccionadas: <strong className="text-white">{selectedPositions.length}/3</strong></span>
-                <span className="text-gray-400">Principal: <strong className="text-[#36D414]">{primaryPosition || "Ninguna"}</strong></span>
+                <span className="text-gray-400">Principal: <strong className="text-[#00CFE8]">{primaryPosition || "Ninguna"}</strong></span>
               </div>
 
               <div
@@ -788,7 +797,7 @@ export default function OnboardingWizard({
                           isPrimary
                             ? "border-amber-100 bg-amber-300 shadow-[0_0_14px_rgba(252,211,77,.7)]"
                             : isSelected
-                              ? "border-white bg-[#36D414] shadow-[0_0_13px_rgba(54,212,20,.75)]"
+                              ? "border-white bg-[#00CFE8] shadow-[0_0_13px_rgba(0, 207, 232,.75)]"
                               : "border-white bg-white/20 shadow-[0_0_10px_rgba(255,255,255,.4)] hover:bg-white/60"
                         }`}
                       />
@@ -797,7 +806,7 @@ export default function OnboardingWizard({
                           isPrimary
                             ? "bg-amber-300 text-[#241806]"
                             : isSelected
-                              ? "bg-[#36D414] text-[#092006]"
+                              ? "bg-[#00CFE8] text-[#061A2A]"
                               : "bg-[#0b1010]/80 text-white"
                         }`}
                       >
@@ -810,7 +819,7 @@ export default function OnboardingWizard({
 
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-gray-300" aria-label="Leyenda de posiciones">
                 <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-amber-100 bg-amber-300" />Principal</span>
-                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-white bg-[#36D414]" />Seleccionada</span>
+                <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-white bg-[#00CFE8]" />Seleccionada</span>
                 <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full border border-white bg-white/20" />Disponible</span>
               </div>
 
@@ -859,7 +868,7 @@ export default function OnboardingWizard({
           {step === 3 && (
             <div>
               <div className="mb-6 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#36D414]/10 text-[#36D414]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00CFE8]/10 text-[#00CFE8]">
                   <Camera size={24} />
                 </div>
                 <div>
@@ -873,7 +882,7 @@ export default function OnboardingWizard({
 
               <label
                 htmlFor="avatar"
-                className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#36D414]/40 bg-[#111711] p-6 transition hover:border-[#36D414] hover:bg-[#36D414]/5"
+                className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#00CFE8]/40 bg-[#111711] p-6 transition hover:border-[#00CFE8] hover:bg-[#00CFE8]/5"
               >
                 {photoPreview ? (
                   <Image
@@ -882,10 +891,10 @@ export default function OnboardingWizard({
                     width={112}
                     height={144}
                     unoptimized
-                    className="mb-4 h-36 w-28 rounded-xl border border-[#36D414]/30 object-cover shadow-md"
+                    className="mb-4 h-36 w-28 rounded-xl border border-[#00CFE8]/30 object-cover shadow-md"
                   />
                 ) : (
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#36D414]/10 text-[#36D414]">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#00CFE8]/10 text-[#00CFE8]">
                     <Upload size={28} />
                   </div>
                 )}
@@ -909,7 +918,7 @@ export default function OnboardingWizard({
                 type="button"
                 onClick={handleRemoveBackground}
                 disabled={!photo || backgroundRemoved || processingBackground || preparingPhoto || loading}
-                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#36D414]/30 bg-[#36D414]/5 px-4 text-xs font-bold text-[#8af77a] transition hover:bg-[#36D414]/10 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#00CFE8]/30 bg-[#00CFE8]/5 px-4 text-xs font-bold text-[#55E8F4] transition hover:bg-[#00CFE8]/10 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Sparkles size={15} />
                 {preparingPhoto
@@ -960,7 +969,7 @@ export default function OnboardingWizard({
               <button
                 type="button"
                 onClick={nextStep}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#36D414] text-xs font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(54,212,20,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#48e51d]"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#00CFE8] text-xs font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(0, 207, 232,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#28D9EC]"
               >
                 Continuar
                 <ArrowRight size={18} />
@@ -970,7 +979,7 @@ export default function OnboardingWizard({
                 type="button"
                 onClick={createPlayerCard}
                 disabled={loading || preparingPhoto || processingBackground || !photoPreview}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#36D414] text-xs font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(54,212,20,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#48e51d] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#00CFE8] text-xs font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(0, 207, 232,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#28D9EC] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {preparingPhoto
                   ? "OPTIMIZANDO FOTO..."

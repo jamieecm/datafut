@@ -62,7 +62,7 @@ create or replace function public.get_player_award_candidates(p_award_type text)
 returns table (
   candidate_id uuid,
   nickname text,
-  position text,
+  "position" text,
   avatar_url text,
   vote_count bigint,
   has_voted boolean,
@@ -107,7 +107,7 @@ begin
     select
       profiles.id,
       coalesce(nullif(trim(profiles.nickname), ''), 'Jugador') as nickname,
-      coalesce(profiles.position, '') as position,
+      coalesce(profiles.position, '') as "position",
       coalesce(profiles.avatar_url, '') as avatar_url,
       coalesce(vote_summary.total, 0)::bigint as vote_count,
       coalesce(current_vote.nominee_id = profiles.id, false) as has_voted,
@@ -125,7 +125,7 @@ begin
   select
     ranked.id,
     ranked.nickname,
-    ranked.position,
+    ranked."position",
     ranked.avatar_url,
     ranked.vote_count,
     ranked.has_voted,

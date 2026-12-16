@@ -41,7 +41,7 @@ async function CommunityContent() {
   const votingReady = !expertResult.error && !matchResult.error;
 
   return (
-    <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
+    <main className="min-h-screen bg-[#090D09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
       <DashboardSubpageHeader nickname={nickname} />
       <div className="mx-auto max-w-7xl">
         <header className="mb-6">
@@ -51,18 +51,18 @@ async function CommunityContent() {
         </header>
 
         <div className="mb-5 grid gap-3 sm:grid-cols-2">
-          <article className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-[#101610] p-4">
+          <article className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-[#111711] p-4">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-400/10 text-sky-300"><MessageCircle size={18} /></span>
             <div><h2 className="text-sm font-bold">Publicaciones de jugadores</h2><p className="mt-1 text-xs leading-5 text-gray-500">Comparte tus momentos destacados y conversa con el equipo.</p></div>
           </article>
-          <article className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-[#101610] p-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#36D414]/10 text-[#78eb68]"><Share2 size={18} /></span>
+          <article className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-[#111711] p-4">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#00CFE8]/10 text-[#55E8F4]"><Share2 size={18} /></span>
             <div><h2 className="text-sm font-bold">Logros compartidos</h2><p className="mt-1 text-xs leading-5 text-gray-500">Celebra partidos, avances y reconocimientos de la academia.</p></div>
           </article>
         </div>
 
         <PlayerAwardVoting polls={polls} storageReady={votingReady} />
-        <div className="mt-4 rounded-2xl border border-white/[.06] bg-[#101610] p-4 text-xs leading-5 text-gray-500">
+        <div className="mt-4 rounded-2xl border border-white/[.06] bg-[#111711] p-4 text-xs leading-5 text-gray-500">
           Las publicaciones y reacciones del vestuario aún no se guardan; la votación semanal sí se registra en Supabase.
         </div>
       </div>

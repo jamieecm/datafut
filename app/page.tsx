@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Image from "next/image";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -32,6 +31,24 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [teamSlug, setTeamSlug] = useState("");
+  const [teamName, setTeamName] = useState("");
+  const [teamLogo, setTeamLogo] = useState("");
+  const [memberRole, setMemberRole] = useState<"player" | "coach">("player");
+
+  useEffect(() => {
+    const host = window.location.hostname.toLowerCase();
+    const root = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "datafut.cl").toLowerCase();
+    const slug = host.endsWith(`.${root}`) ? host.slice(0, -(root.length + 1))
+      : host.endsWith(".localhost") ? host.slice(0, -".localhost".length) : "";
+    if (!slug || slug === "www" || slug === "app") return;
+    void Promise.resolve().then(async () => {
+      setTeamSlug(slug);
+      const { data } = await createClient().from("teams").select("name, logo_url").eq("slug", slug).maybeSingle();
+      if (data?.name) setTeamName(data.name);
+      if (data?.logo_url) setTeamLogo(data.logo_url);
+    });
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,7 +80,8 @@ export default function AuthPage() {
 
       if (mode === "register") {
         const callbackUrl = new URL("/auth/callback", window.location.origin);
-        callbackUrl.searchParams.set("next", "/onboarding");
+        const isRoot = !teamSlug;
+        callbackUrl.searchParams.set("next", isRoot ? "/crear-equipo" : "/onboarding");
         callbackUrl.searchParams.set("welcome", "1");
 
         const { data, error } = await supabase.auth.signUp({
@@ -71,6 +89,7 @@ export default function AuthPage() {
           password,
           options: {
             emailRedirectTo: callbackUrl.toString(),
+            data: { datafut_role: memberRole },
           },
         });
 
@@ -80,7 +99,7 @@ export default function AuthPage() {
         }
 
         if (data.session) {
-          router.replace("/onboarding");
+          router.replace(isRoot ? "/crear-equipo" : "/onboarding");
           router.refresh();
           return;
         }
@@ -118,7 +137,7 @@ export default function AuthPage() {
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
-          .select("onboarding_completed")
+          .select("onboarding_completed, role, team_id")
           .eq("id", user.id)
           .maybeSingle();
 
@@ -126,12 +145,10 @@ export default function AuthPage() {
           throw profileError;
         }
 
-        const destination = profile?.onboarding_completed
-          ? "/dashboard"
-          : "/onboarding";
-
-        router.replace(destination);
-        router.refresh();
+        const destination = profile?.role === "owner" ? "/gestion-equipo"
+          : profile?.onboarding_completed ? profile.role === "coach" ? "/dashboard/tecnico" : "/dashboard"
+          : profile?.team_id ? "/onboarding" : teamSlug ? "/onboarding" : "/crear-equipo";
+        router.replace(destination); router.refresh();
         return;
       }
     } catch (err) {
@@ -151,29 +168,22 @@ export default function AuthPage() {
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#090D09] px-4 py-10 text-white sm:px-6">
       {/* Destellos de luz ambiental de fondo */}
-      <div className="pointer-events-none absolute -left-40 top-1/4 h-[400px] w-[400px] rounded-full bg-[#36D414]/10 blur-[130px]" />
-      <div className="pointer-events-none absolute -bottom-40 right-0 h-[400px] w-[400px] rounded-full bg-[#36D414]/10 blur-[150px]" />
+      <div className="pointer-events-none absolute -left-40 top-1/4 h-[400px] w-[400px] rounded-full bg-[#00CFE8]/10 blur-[130px]" />
+      <div className="pointer-events-none absolute -bottom-40 right-0 h-[400px] w-[400px] rounded-full bg-[#00CFE8]/10 blur-[150px]" />
 
       <div className="relative z-10 w-full max-w-[440px]">
 
         {/* Cabecera / Identidad */}
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-full bg-white shadow-[0_0_30px_rgba(54,212,20,0.25)]">
-            <Image
-              src="/escudo-academia.png"
-              alt="Escudo Academia Fútbol AF"
-              fill
-              priority
-              className="object-contain"
-              sizes="80px"
-            />
+          <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-full bg-white shadow-[0_0_30px_rgba(0, 207, 232,0.25)]">
+            {teamSlug && teamLogo ? <img src={teamLogo} alt={`Escudo de ${teamName}`} className="h-full w-full object-contain"/> : <span className="grid h-full w-full place-items-center bg-[#00CFE8] text-xl font-black text-black">{teamSlug ? teamName.slice(0, 2).toUpperCase() : "DF"}</span>}
           </div>
 
           <h1 className="text-xl font-black uppercase tracking-tight">
-            Academia Fútbol
+            {teamName || (teamSlug ? teamSlug.replaceAll("-", " ") : "DATAFUT")}
           </h1>
-          <p className="mt-1 text-xs font-bold tracking-[0.25em] text-[#36D414]">
-            PLATAFORMA PARA JUGADORES
+          <p className="mt-1 text-xs font-bold tracking-[0.25em] text-[#00CFE8]">
+            {teamSlug ? "ESPACIO OFICIAL DEL EQUIPO" : "PLATAFORMA PARA EQUIPOS DE FÚTBOL"}
           </p>
         </div>
 
@@ -188,9 +198,17 @@ export default function AuthPage() {
             <p className="mt-1.5 min-h-[32px] text-xs text-gray-400">
               {mode === "login"
                 ? "Ingresa a tu cuenta para continuar tu historia."
-                : "Crea tu perfil y comienza a construir tu identidad."}
+                : teamSlug ? "Crea tu cuenta para unirte al equipo." : "Crea primero la cuenta administradora de tu equipo."}
             </p>
           </div>
+
+          {mode === "register" && teamSlug && (
+            <label className="mb-5 block text-xs font-bold uppercase tracking-wider text-gray-300">Me registro como
+              <select value={memberRole} onChange={(event) => setMemberRole(event.target.value as "player" | "coach")} className="mt-2 h-11 w-full rounded-xl border border-white/10 bg-[#111711] px-3 text-sm normal-case tracking-normal text-white outline-none focus:border-[#00CFE8]">
+                <option value="player">Jugador/a</option><option value="coach">Entrenador/a</option>
+              </select>
+            </label>
+          )}
 
           {/* Selector de Pestañas (UX Moderno) */}
           <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/10 bg-[#111711] p-1">
@@ -198,7 +216,7 @@ export default function AuthPage() {
               type="button"
               onClick={() => changeMode("login")}
               className={`rounded-lg py-2.5 text-xs font-bold transition-all duration-200 ${mode === "login"
-                ? "bg-[#36D414] text-black shadow-md"
+                ? "bg-[#00CFE8] text-black shadow-md"
                 : "text-gray-400 hover:text-white"
                 }`}
             >
@@ -208,7 +226,7 @@ export default function AuthPage() {
               type="button"
               onClick={() => changeMode("register")}
               className={`rounded-lg py-2.5 text-xs font-bold transition-all duration-200 ${mode === "register"
-                ? "bg-[#36D414] text-black shadow-md"
+                ? "bg-[#00CFE8] text-black shadow-md"
                 : "text-gray-400 hover:text-white"
                 }`}
             >
@@ -244,7 +262,7 @@ export default function AuthPage() {
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck={false}
-                  className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#36D414] focus:ring-2 focus:ring-[#36D414]/10"
+                  className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#00CFE8] focus:ring-2 focus:ring-[#00CFE8]/10"
                 />
               </div>
             </div>
@@ -273,7 +291,7 @@ export default function AuthPage() {
                   autoComplete={
                     mode === "login" ? "current-password" : "new-password"
                   }
-                  className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-11 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#36D414] focus:ring-2 focus:ring-[#36D414]/10"
+                  className="h-12 w-full rounded-xl border border-white/10 bg-[#111711] pl-11 pr-11 text-sm text-white outline-none transition placeholder:text-gray-600 focus:border-[#00CFE8] focus:ring-2 focus:ring-[#00CFE8]/10"
                 />
                 <button
                   type="button"
@@ -281,7 +299,7 @@ export default function AuthPage() {
                   aria-label={
                     showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                   }
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-[#36D414]"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-[#00CFE8]"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -296,7 +314,7 @@ export default function AuthPage() {
                 ) : (
                   <a
                     href="/forgot-password"
-                    className="ml-auto text-xs font-semibold text-[#36D414] hover:text-[#70f34e]"
+                    className="ml-auto text-xs font-semibold text-[#00CFE8] hover:text-[#28D9EC]"
                   >
                     ¿Olvidaste tu contraseña?
                   </a>
@@ -318,7 +336,7 @@ export default function AuthPage() {
             {success && (
               <div
                 role="status"
-                className="rounded-xl border border-[#36D414]/20 bg-[#36D414]/10 p-3 text-xs leading-relaxed text-[#9AF47F] text-center"
+                className="rounded-xl border border-[#00CFE8]/20 bg-[#00CFE8]/10 p-3 text-xs leading-relaxed text-[#8AF2F8] text-center"
               >
                 {success}
               </div>
@@ -328,13 +346,13 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#36D414] text-sm font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(54,212,20,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#48e51d] hover:shadow-[0_8px_25px_rgba(54,212,20,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00CFE8] text-sm font-black uppercase tracking-wide text-black shadow-[0_5px_20px_rgba(0, 207, 232,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#28D9EC] hover:shadow-[0_8px_25px_rgba(0, 207, 232,0.3)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading
                 ? "Procesando..."
                 : mode === "login"
                   ? "Ingresar"
-                  : "Crear"}
+                  : teamSlug ? "Unirme al equipo" : "Crear cuenta de equipo"}
               {!loading && <ArrowRight size={18} />}
             </button>
           </form>
@@ -349,14 +367,14 @@ export default function AuthPage() {
               {mode === "login" ? (
                 <>
                   ¿No tienes cuenta?{" "}
-                  <span className="font-bold text-[#36D414]">
+                  <span className="font-bold text-[#00CFE8]">
                     Regístrate aquí.
                   </span>
                 </>
               ) : (
                 <>
                   ¿Ya tienes cuenta?{" "}
-                  <span className="font-bold text-[#36D414]">
+                  <span className="font-bold text-[#00CFE8]">
                     Inicia sesión.
                   </span>
                 </>
@@ -364,12 +382,14 @@ export default function AuthPage() {
             </button>
           </div>
 
+          {!teamSlug && <p className="mt-5 text-center text-xs text-gray-500">¿Eres jugador o entrenador? Pide el enlace de acceso a tu equipo para registrarte.</p>}
+
         </div>
 
         {/* Seguridad y Copyright */}
         <div className="flex items-center justify-center gap-2 text-[11px] text-gray-500">
           <p className="mt-4 text-center text-[11px] text-gray-600">
-            © 2027 Academia Fútbol.<br />Todos los derechos reservados.
+            © Datafut. Todos los derechos reservados.
           </p>
         </div>
 

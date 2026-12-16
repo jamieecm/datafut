@@ -72,13 +72,13 @@ export default function PlayerAwardVoting({
 
   return (
     <section className="space-y-4" aria-labelledby="awards-title">
-      <header className="rounded-2xl border border-[#36D414]/15 bg-gradient-to-br from-[#172416] to-[#101610] p-4 sm:p-5">
+      <header className="rounded-2xl border border-[#00CFE8]/15 bg-gradient-to-br from-[#111711] to-[#111711] p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#36D414]/10 text-[#8af276]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#00CFE8]/10 text-[#55E8F4]">
             <Trophy size={19} />
           </span>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8af276]">Reconocimientos semanales</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#55E8F4]">Reconocimientos semanales</p>
             <h2 id="awards-title" className="mt-1 text-xl font-black">Vota por tus compañeros</h2>
             <p className="mt-1 text-xs leading-5 text-gray-400">Puedes votar una vez en cada categoría. La persona que lidera cada votación aparece con una tarjeta especial durante esta semana.</p>
           </div>
@@ -90,7 +90,7 @@ export default function PlayerAwardVoting({
           Aplica `supabase/migrations/20261215_player_awards.sql` en Supabase para habilitar la votación.
         </div>
       ) : polls.every((poll) => poll.candidates.length === 0) ? (
-        <div className="rounded-2xl border border-white/[.08] bg-[#101610] p-5 text-sm text-gray-400">
+        <div className="rounded-2xl border border-white/[.08] bg-[#111711] p-5 text-sm text-gray-400">
           Aún no hay otros jugadores con el perfil completo para votar.
         </div>
       ) : (
@@ -100,7 +100,7 @@ export default function PlayerAwardVoting({
             const votedCandidate = poll.candidates.find((candidate) => candidate.has_voted);
 
             return (
-              <article key={poll.type} className="rounded-2xl border border-white/[.08] bg-[#101610] p-4 sm:p-5">
+              <article key={poll.type} className="rounded-2xl border border-white/[.08] bg-[#111711] p-4 sm:p-5">
                 <div className="flex items-start gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-300/10 text-amber-200"><Icon size={17} /></span>
                   <div className="min-w-0">
@@ -118,7 +118,7 @@ export default function PlayerAwardVoting({
                           onClick={() => castVote(poll.type, candidate.candidate_id)}
                           disabled={Boolean(pendingType) || !storageReady || candidate.is_self}
                           aria-pressed={candidate.has_voted}
-                          className={`flex min-h-14 w-full items-center gap-3 rounded-xl border p-2.5 text-left transition disabled:cursor-wait disabled:opacity-60 ${candidate.has_voted ? "border-[#70e65c]/40 bg-[#36D414]/[.07]" : "border-white/[.06] bg-black/15 hover:border-white/15 hover:bg-white/[.035]"}`}
+                          className={`flex min-h-14 w-full items-center gap-3 rounded-xl border p-2.5 text-left transition disabled:cursor-wait disabled:opacity-60 ${candidate.has_voted ? "border-[#29D7E9]/40 bg-[#00CFE8]/[.07]" : "border-white/[.06] bg-black/15 hover:border-white/15 hover:bg-white/[.035]"}`}
                         >
                           {candidate.avatar_url ? (
                             <img src={candidate.avatar_url} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-white/5 object-cover" />
@@ -130,9 +130,9 @@ export default function PlayerAwardVoting({
                             <span className="mt-0.5 block text-[10px] text-gray-500">{candidate.position || "Jugador"} · {candidate.is_self ? "tú" : `${candidate.vote_count} ${candidate.vote_count === 1 ? "voto" : "votos"}`}</span>
                           </span>
                           {pendingType === poll.type ? (
-                            <LoaderCircle size={16} className="shrink-0 animate-spin text-[#8af276]" />
+                            <LoaderCircle size={16} className="shrink-0 animate-spin text-[#55E8F4]" />
                           ) : candidate.has_voted ? (
-                            <Check size={17} className="shrink-0 text-[#8af276]" />
+                            <Check size={17} className="shrink-0 text-[#55E8F4]" />
                           ) : null}
                         </button>
                       </li>
@@ -152,7 +152,7 @@ export default function PlayerAwardVoting({
       )}
 
       {(errorMessage || notice) && (
-        <p role={errorMessage ? "alert" : "status"} className={`rounded-xl border p-3 text-xs ${errorMessage ? "border-rose-300/15 bg-rose-300/[.04] text-rose-200" : "border-[#70e65c]/20 bg-[#36D414]/[.04] text-[#8af276]"}`}>
+        <p role={errorMessage ? "alert" : "status"} className={`rounded-xl border p-3 text-xs ${errorMessage ? "border-rose-300/15 bg-rose-300/[.04] text-rose-200" : "border-[#29D7E9]/20 bg-[#00CFE8]/[.04] text-[#55E8F4]"}`}>
           {errorMessage || notice}
         </p>
       )}

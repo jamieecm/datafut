@@ -25,6 +25,9 @@ type PlayerCardProps = {
   position: PlayerPosition;
   avatarUrl: string;
   stats: PlayerStats;
+  teamName?: string;
+  teamLogoUrl?: string;
+  teamPrimaryColor?: string;
   rarity?: CardRarity;
   specialAward?: string;
 };
@@ -84,10 +87,14 @@ export default function PlayerCard({
   position,
   avatarUrl,
   stats,
+  teamName = "Datafut",
+  teamLogoUrl = "",
+  teamPrimaryColor = "",
   rarity = "BRONZE",
   specialAward,
 }: PlayerCardProps) {
   const style = rarityStyles[rarity];
+  const brandColor = /^#[\da-f]{6}$/i.test(teamPrimaryColor) ? teamPrimaryColor : style.border;
   const TierIcon = rarity === "MVP" ? Crown : rarity === "GOLD" ? Sparkles : Star;
   const attributes = [
     { label: "RIT", value: stats.pace },
@@ -103,7 +110,7 @@ export default function PlayerCard({
       className="relative mx-auto w-full max-w-[350px] overflow-hidden rounded-[24px] p-[5px] shadow-[0_28px_80px_rgba(0,0,0,0.48)]"
       style={{
         background: style.background,
-        border: `1px solid ${style.border}`,
+        border: `2px solid ${brandColor}`,
         boxShadow: `0 28px 80px rgba(0,0,0,.48), 0 0 36px ${style.glow}`,
       }}
     >
@@ -162,13 +169,13 @@ export default function PlayerCard({
           </div>
 
           <div className="flex flex-col items-end gap-2">
-            <Image
+            {teamLogoUrl ? <img src={teamLogoUrl} alt={`Escudo de ${teamName}`} className="h-[38px] w-[38px] rounded-full bg-white/90 object-contain p-0.5 shadow-lg"/> : <Image
               src="/escudo-academia.png"
-              alt="Escudo de Academia Fútbol AF"
+              alt={teamName}
               width={38}
               height={38}
               className="rounded-full bg-white/90 p-0.5 shadow-lg"
-            />
+            />}
             <span
               className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-black tracking-[0.16em] shadow-lg"
               style={{
@@ -213,7 +220,7 @@ export default function PlayerCard({
             {nickname}
           </h2>
             <p className="mt-1 text-[9px] font-bold tracking-[0.28em] text-white/55">
-            ACADEMIA FÚTBOL · PLAYER CARD
+            {teamName.toUpperCase()} · PLAYER CARD
           </p>
         </div>
 

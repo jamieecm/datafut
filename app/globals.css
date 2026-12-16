@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #090a0d;
+  --background: #090D09;
   --foreground: #f5f5f5;
 
-  --primary: #d4ff3f;
-  --primary-dark: #b7df2e;
+  --primary: #00CFE8;
+  --primary-dark: #00AFC8;
 
-  --surface: #14161b;
-  --surface-hover: #1d2027;
+  --surface: #0D150D;
+  --surface-hover: #111711;
 
-  --border: #292c33;
+  --border: #1D3552;
   --muted: #92969f;
 }
 
@@ -50,7 +50,7 @@ button {
 
 ::selection {
   background: var(--primary);
-  color: #090a0d;
+  color: #090D09;
 }
 
 .success-copy-enter {
@@ -96,10 +96,10 @@ button {
 .envelope-back {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(152, 236, 126, 0.56);
+  border: 1px solid rgba(80, 225, 242, 0.56);
   border-radius: 16px;
-  background: linear-gradient(145deg, #193b20, #0b1b10 70%);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.48), 0 0 35px rgba(54, 212, 20, 0.12);
+  background: linear-gradient(145deg, #0D150D, #090D09 70%);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.48), 0 0 35px rgba(0, 207, 232, 0.12);
 }
 
 .envelope-flap {
@@ -107,9 +107,9 @@ button {
   z-index: 10;
   inset: 0 0 auto;
   height: 72%;
-  border: 1px solid rgba(185, 255, 155, 0.64);
+  border: 1px solid rgba(100, 235, 248, 0.64);
   border-top: 0;
-  background: linear-gradient(155deg, #31763a, #15351d 78%);
+  background: linear-gradient(155deg, #0D150D, #111711 78%);
   clip-path: polygon(0 0, 100% 0, 50% 68%);
   transform: rotateX(0deg);
   transform-origin: top center;
@@ -120,9 +120,9 @@ button {
   position: absolute;
   z-index: 9;
   inset: 0;
-  border: 1px solid rgba(152, 236, 126, 0.52);
+  border: 1px solid rgba(80, 225, 242, 0.52);
   border-radius: 16px;
-  background: linear-gradient(145deg, #244e2b, #0e2414 72%);
+  background: linear-gradient(145deg, #0D150D, #111711 72%);
   clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -135,11 +135,11 @@ button {
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 1px solid rgba(202, 255, 180, 0.85);
+  border: 1px solid rgba(130, 242, 250, 0.85);
   border-radius: 999px;
-  background: linear-gradient(145deg, #51dc38, #178124);
-  box-shadow: 0 0 24px rgba(54, 212, 20, 0.38);
-  color: #061706;
+  background: linear-gradient(145deg, #00CFE8, #0D150D);
+  box-shadow: 0 0 24px rgba(0, 207, 232, 0.38);
+  color: #061A2A;
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.08em;
@@ -196,16 +196,16 @@ button {
 @keyframes card-emerge {
   0% {
     opacity: 0;
-    filter: drop-shadow(0 0 0 rgba(54, 212, 20, 0));
+    filter: drop-shadow(0 0 0 rgba(0, 207, 232, 0));
     transform: translateY(390px) scale(0.54);
   }
   55% {
     opacity: 1;
-    filter: drop-shadow(0 0 32px rgba(54, 212, 20, 0.34));
+    filter: drop-shadow(0 0 32px rgba(0, 207, 232, 0.34));
   }
   100% {
     opacity: 1;
-    filter: drop-shadow(0 0 0 rgba(54, 212, 20, 0));
+    filter: drop-shadow(0 0 0 rgba(0, 207, 232, 0));
     transform: translateY(0) scale(1);
   }
 }

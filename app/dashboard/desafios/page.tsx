@@ -46,7 +46,7 @@ async function ChallengesContent() {
     .eq("week_start", weekStart);
 
   return (
-    <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
+    <main className="min-h-screen bg-[#090D09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
       <DashboardSubpageHeader nickname={profile.nickname?.trim() || "Jugador"} />
       <div className="mx-auto max-w-7xl">
         <header className="mb-6">
@@ -55,8 +55,8 @@ async function ChallengesContent() {
           <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">Completa ejercicios concretos, fortalece tus atributos y haz crecer tu Player Card.</p>
         </header>
 
-        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#36D414]/15 bg-[#36D414]/[0.04] p-4">
-          <Target size={18} className="mt-0.5 shrink-0 text-[#78eb68]" />
+        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#00CFE8]/15 bg-[#00CFE8]/[0.04] p-4">
+          <Target size={18} className="mt-0.5 shrink-0 text-[#55E8F4]" />
           <p className="text-xs leading-5 text-gray-400">Cada ejercicio completado mejora en <strong className="text-white">2 puntos</strong> el atributo relacionado. El OVR y la categoría de la tarjeta se recalculan con tus atributos y tu posición principal.</p>
         </div>
 
