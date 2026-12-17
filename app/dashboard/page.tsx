@@ -8,6 +8,7 @@ import { calculatePlayerRating, isPlayerPosition, type PlayerAttributes } from "
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 import { getNextPlayerTier, getTierProgress } from "@/src/lib/player/tier";
 import { getAuthenticatedPlayer } from "@/src/lib/auth/get-authenticated-profile";
+import { getReadableTextColor, getTeamColors } from "@/src/lib/team/colors";
 
 export const instant = false;
 
@@ -38,7 +39,9 @@ async function DashboardContent() {
   const rating = calculatePlayerRating(position, attributes);
   const playerStats: PlayerStats = { ...rating.attributes, overall: rating.overall };
   const { data: team } = await supabase.from("teams").select("name, logo_url, colors").eq("id", profile.team_id).maybeSingle();
-  const teamColors = Array.isArray(team?.colors) ? team.colors.filter((color): color is string => typeof color === "string") : [];
+  const teamColors = getTeamColors(team?.colors);
+  const teamAccent = teamColors[0] ?? "#00CFE8";
+  const teamAccentText = getReadableTextColor(teamAccent);
   const nextTier = getNextPlayerTier(rating.overall);
   const tierProgress = getTierProgress(rating.overall);
   const awardRows = (awardsResult.data ?? []) as { award_type: string; provisional: boolean }[];
@@ -58,12 +61,12 @@ async function DashboardContent() {
       <div className="pointer-events-none absolute -left-48 top-40 h-[420px] w-[420px] rounded-full bg-[#00CFE8]/[0.06] blur-[140px]" />
       <div className="pointer-events-none absolute -right-48 top-[620px] h-[460px] w-[460px] rounded-full bg-cyan-400/[0.035] blur-[150px]" />
       <header className="relative mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 backdrop-blur sm:px-5">
-        <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#00CFE8]/10 text-[#55E8F4]"><Activity size={19}/></div><div><p className="text-xs font-black uppercase tracking-wide sm:text-sm">Mi espacio</p><p className="mt-0.5 text-[9px] font-bold tracking-[0.18em] text-[#29D7E9]">PLAYER PLATFORM</p></div></div>
+        <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl" style={{ backgroundColor: teamAccent, color: teamAccentText }}><Activity size={19}/></div><div><p className="text-xs font-black uppercase tracking-wide sm:text-sm">Mi espacio</p><p className="mt-0.5 text-[9px] font-bold tracking-[0.18em]" style={{ color: teamAccent }}>{team?.name || "PLAYER PLATFORM"}</p></div></div>
         <form action={signOut}><button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-gray-300 transition hover:border-white/25 hover:bg-white/5 hover:text-white"><LogOut size={15}/><span>Salir</span></button></form>
       </header>
 
       <div className="relative mx-auto max-w-7xl pb-8 pt-7 sm:pt-10">
-        <header className="mb-6"><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#55E8F4]"><Sparkles size={13}/> Tu temporada</p><h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">¡Hola, {nickname}!</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-gray-400">Este es tu centro de desarrollo. Revisa tu carta, mejora tus habilidades y sigue avanzando.</p></header>
+        <header className="mb-6"><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: teamAccent }}><Sparkles size={13}/> Tu temporada</p><h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">¡Hola, {nickname}!</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-gray-400">Este es tu centro de desarrollo. Revisa tu carta, mejora tus habilidades y sigue avanzando.</p></header>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)] xl:gap-7">
           <aside className="mx-auto w-full max-w-[350px] space-y-4 lg:mx-0">

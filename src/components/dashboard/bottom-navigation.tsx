@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Target, Trophy, Users } from "lucide-react";
 
@@ -23,7 +24,7 @@ export default function BottomNavigation({ role = "player" }: { role?: string })
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-white/[0.07] bg-[#0b100c] px-4 py-5 xl:flex">
         <Link href="/dashboard" className="flex items-center gap-3 rounded-xl px-2 py-2">
-          <span className="grid h-[42px] w-[42px] place-items-center rounded-full bg-[#00CFE8] text-xs font-black text-black">DF</span>
+          <Image src="/datafut-logo.png" alt="Datafut" width={42} height={42} className="h-[42px] w-[42px] shrink-0 scale-[1.331] object-contain" />
           <span><span className="block text-xs font-black uppercase tracking-wide text-white">Datafut</span><span className="mt-1 block text-[9px] font-bold tracking-[0.2em] text-[#29D7E9]">PLAYER PLATFORM</span></span>
         </Link>
         <p className="mb-2 mt-9 px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-600">Tu espacio</p>

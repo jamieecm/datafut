@@ -170,11 +170,11 @@ export default function PlayerCard({
 
           <div className="flex flex-col items-end gap-2">
             {teamLogoUrl ? <img src={teamLogoUrl} alt={`Escudo de ${teamName}`} className="h-[38px] w-[38px] rounded-full bg-white/90 object-contain p-0.5 shadow-lg"/> : <Image
-              src="/escudo-academia.png"
+              src="/datafut-logo.png"
               alt={teamName}
               width={38}
               height={38}
-              className="rounded-full bg-white/90 p-0.5 shadow-lg"
+              className="scale-[1.331] rounded-full bg-white/90 p-0.5 shadow-lg"
             />}
             <span
               className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-black tracking-[0.16em] shadow-lg"

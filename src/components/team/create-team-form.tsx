@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/client";
+import { DEFAULT_TEAM_COLORS } from "@/src/lib/team/colors";
 import { ArrowRight, ImagePlus, ShieldCheck } from "lucide-react";
 
 function slugify(value: string) {
@@ -34,24 +35,34 @@ async function extractPalette(file: File): Promise<[string, string]> {
   const canvas = document.createElement("canvas");
   canvas.width = 64; canvas.height = 64;
   const context = canvas.getContext("2d");
-  if (!context) return ["#00CFE8", "#090D09"];
+  if (!context) {
+    closeSource?.();
+    return [...DEFAULT_TEAM_COLORS];
+  }
   context.drawImage(source, 0, 0, 64, 64);
   closeSource?.();
   const { data } = context.getImageData(0, 0, 64, 64);
-  const buckets = new Map<string, { count: number; rgb: number[] }>();
+  const buckets = new Map<string, { rgb: number[]; score: number }>();
   for (let i = 0; i < data.length; i += 4) {
     const [r, g, b, a] = data.slice(i, i + 4);
     if (a < 90) continue;
-    const rgb = [r, g, b].map((v) => Math.round(v / 32) * 32);
+    const spread = Math.max(r, g, b) - Math.min(r, g, b);
+    const brightness = (r + g + b) / 3;
+    // Ignore neutral padding and antialiasing so the badge's actual hues lead the palette.
+    if (spread < 30 || brightness > 246 || brightness < 16) continue;
+    const rgb = [r, g, b].map((v) => Math.min(255, Math.round(v / 24) * 24));
     const key = rgb.join(",");
-    const bucket = buckets.get(key) ?? { count: 0, rgb };
-    bucket.count++;
+    const saturationWeight = 0.65 + spread / 255;
+    const bucket = buckets.get(key) ?? { rgb, score: 0 };
+    bucket.score += saturationWeight;
     buckets.set(key, bucket);
   }
-  const colors = [...buckets.values()].sort((a, b) => b.count - a.count)
-    .filter(({ rgb }) => Math.max(...rgb) - Math.min(...rgb) > 28)
-    .slice(0, 2).map(({ rgb }) => `#${rgb.map((v) => Math.min(255, v).toString(16).padStart(2, "0")).join("")}`);
-  return [colors[0] ?? "#00CFE8", colors[1] ?? "#090D09"];
+  const ranked = [...buckets.values()].sort((a, b) => b.score - a.score);
+  const primary = ranked[0]?.rgb;
+  const primaryHex = primary ? `#${primary.map((v) => v.toString(16).padStart(2, "0")).join("")}` : DEFAULT_TEAM_COLORS[0];
+  const secondary = ranked.find(({ rgb }) => primary && Math.hypot(rgb[0] - primary[0], rgb[1] - primary[1], rgb[2] - primary[2]) >= 72)?.rgb;
+  const secondaryHex = secondary ? `#${secondary.map((v) => v.toString(16).padStart(2, "0")).join("")}` : DEFAULT_TEAM_COLORS[1];
+  return [primaryHex, secondaryHex];
 }
 
 export default function CreateTeamForm({ email }: { email: string }) {
@@ -60,19 +71,40 @@ export default function CreateTeamForm({ email }: { email: string }) {
   const slug = useMemo(() => name.trim() ? createTeamSlug(name) : "", [name]);
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
-  const [colors, setColors] = useState<[string, string]>(["#00CFE8", "#090D09"]);
+  const [colors, setColors] = useState<[string, string]>([...DEFAULT_TEAM_COLORS]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const link = useMemo(() => `https://${slug || "tu-equipo"}.datafut.cl`, [slug]);
+  const previewUrl = useRef("");
+  const paletteRequest = useRef(0);
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "datafut.cl";
+  const link = useMemo(() => `https://${slug || "tu-equipo"}.${rootDomain}`, [rootDomain, slug]);
+
+  useEffect(() => () => {
+    paletteRequest.current++;
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+  }, []);
 
   async function chooseLogo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-      setError("El logo debe ser una imagen de máximo 5 MB."); return;
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+    if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("El escudo debe ser PNG, JPG o WebP y pesar máximo 5 MB.");
+      event.target.value = "";
+      return;
     }
-    setError(""); setLogo(file); setPreview(URL.createObjectURL(file));
-    try { setColors(await extractPalette(file)); } catch { setColors(["#00CFE8", "#090D09"]); }
+    setError("");
+    setLogo(file);
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+    previewUrl.current = URL.createObjectURL(file);
+    setPreview(previewUrl.current);
+    const request = ++paletteRequest.current;
+    try {
+      const palette = await extractPalette(file);
+      if (request === paletteRequest.current) setColors(palette);
+    } catch {
+      if (request === paletteRequest.current) setColors([...DEFAULT_TEAM_COLORS]);
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -115,9 +147,9 @@ export default function CreateTeamForm({ email }: { email: string }) {
     <form onSubmit={submit} className="w-full max-w-xl space-y-6 rounded-3xl border border-white/10 bg-[#0D150D] p-6 sm:p-9">
       <div><p className="text-xs font-bold tracking-[.2em] text-[#55E8F4]">DATAFUT · NUEVO CLUB</p><h1 className="mt-2 text-3xl font-black">Crea el espacio de tu equipo</h1><p className="mt-2 text-sm text-gray-400">La primera cuenta queda como administradora. Luego podrás compartir el enlace para que jugadores y entrenadores se unan.</p></div>
       <label className="block text-sm font-semibold">Nombre del equipo<input required minLength={2} maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-white/10 bg-black/20 px-4 outline-none focus:border-[#55E8F4]" placeholder="Academia Fútbol" /></label>
-      <div><label htmlFor="team-address" className="block text-sm font-semibold">Dirección asignada en Datafut</label><div className="mt-2 flex h-12 items-center rounded-xl border border-white/10 bg-black/20 px-4"><input id="team-address" value={slug} readOnly aria-readonly="true" className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-gray-300 outline-none" placeholder="Se generará desde el nombre del equipo"/><span className="shrink-0 text-sm text-gray-400">.datafut.cl</span></div><span className="mt-1 block text-xs text-gray-500">Se genera automáticamente desde el nombre. Enlace: {link}</span></div>
+      <div><label htmlFor="team-address" className="block text-sm font-semibold">Dirección asignada en Datafut</label><div className="mt-2 flex h-12 items-center rounded-xl border border-white/10 bg-black/20 px-4"><input id="team-address" value={slug} readOnly aria-readonly="true" className="min-w-0 flex-1 cursor-not-allowed bg-transparent text-gray-300 outline-none" placeholder="Se generará desde el nombre del equipo"/><span className="shrink-0 text-sm text-gray-400">.{rootDomain}</span></div><span className="mt-1 block text-xs text-gray-500">Se genera automáticamente desde el nombre. Enlace: {link}</span></div>
       <div><span className="block text-sm font-semibold">Escudo del equipo <span className="text-gray-500">(opcional)</span></span><label className="mt-2 flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-white/20 p-4 hover:border-[#55E8F4]/60"><span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/5">{preview ? <img src={preview} alt="Vista previa del escudo" className="h-full w-full object-contain"/> : <ImagePlus className="text-gray-400"/>}</span><span><span className="block text-sm font-bold">Subir escudo</span><span className="mt-1 block text-xs text-gray-500">PNG, JPG o WebP · hasta 5 MB</span></span><input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={chooseLogo}/></label></div>
-      <div className="rounded-2xl border border-white/10 p-4"><p className="text-xs font-bold uppercase tracking-wider text-gray-400">Colores sugeridos del equipo</p><div className="mt-3 flex items-center gap-3">{colors.map((color) => <span key={color} className="flex items-center gap-2 text-xs text-gray-300"><i className="h-7 w-7 rounded-lg border border-white/15" style={{ backgroundColor: color }}/>{color}</span>)}</div><p className="mt-2 text-xs text-gray-500">Se detectan automáticamente desde los colores dominantes del escudo.</p></div>
+      <div className="rounded-2xl border border-white/10 p-4"><p className="text-xs font-bold uppercase tracking-wider text-gray-400">Colores de identidad del equipo</p><div className="mt-3 flex items-center gap-3">{colors.map((color) => <span key={color} className="flex items-center gap-2 text-xs text-gray-300"><i className="h-7 w-7 rounded-lg border border-white/15" style={{ backgroundColor: color }}/>{color}</span>)}</div><p className="mt-2 text-xs text-gray-500">Se extraen de los tonos dominantes del escudo y se usarán en la identidad del equipo.</p></div>
       <p className="flex items-center gap-2 text-xs text-gray-500"><ShieldCheck size={15}/> Registrado como {email}</p>
       {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}
       <button disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00CFE8] font-black text-black disabled:opacity-50">{busy ? "Creando equipo…" : "Crear mi equipo"}<ArrowRight size={18}/></button>

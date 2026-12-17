@@ -5,13 +5,15 @@ export const metadata: Metadata = {
   title: "Datafut",
   description:
     "Crea tu perfil futbolístico, consigue tu Player Card y evoluciona como jugador.",
+  icons: {
+    icon: "/datafut-logo.png",
+    apple: "/datafut-logo.png",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
 };
 

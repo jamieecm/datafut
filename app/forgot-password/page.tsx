@@ -105,7 +105,7 @@ export default function ForgotPasswordPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="acadademia@correo.com"
+                placeholder="academia@correo.com"
                 required
                 maxLength={254}
                 autoComplete="email"

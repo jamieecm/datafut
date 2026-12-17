@@ -51,6 +51,24 @@ function getErrorCode(error: unknown): string | null {
   return typeof error.code === "string" ? error.code : null;
 }
 
+function getErrorStatus(error: unknown): number | null {
+  if (typeof error !== "object" || error === null || !("status" in error)) return null;
+  return typeof error.status === "number" ? error.status : null;
+}
+
+function getErrorName(error: unknown): string | null {
+  if (typeof error !== "object" || error === null || !("name" in error)) return null;
+  return typeof error.name === "string" ? error.name : null;
+}
+
+function getErrorText(error: unknown): string {
+  if (error instanceof Error) return error.message.toLowerCase();
+  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+    return error.message.toLowerCase();
+  }
+  return "";
+}
+
 function getWeakPasswordMessage(error: unknown): string {
   const reasons =
     typeof error === "object" &&
@@ -75,7 +93,9 @@ function getWeakPasswordMessage(error: unknown): string {
 }
 
 export function getAuthErrorMessage(error: unknown, flow: AuthFlow): string {
-  switch (getErrorCode(error)) {
+  const code = getErrorCode(error);
+  const message = getErrorText(error);
+  switch (code) {
     case "invalid_credentials":
       return "Correo o contraseña incorrectos.";
     case "email_not_confirmed":
@@ -94,7 +114,33 @@ export function getAuthErrorMessage(error: unknown, flow: AuthFlow): string {
     case "signup_disabled":
     case "email_provider_disabled":
       return "El registro por correo está temporalmente deshabilitado.";
+    case "captcha_failed":
+    case "captcha_verification_failed":
+      return "La verificación de seguridad del registro falló. Inténtalo de nuevo o revisa la configuración CAPTCHA.";
+    case "email_address_not_authorized":
+      return "Este proyecto no permite registrar este correo. Revisa la configuración del proveedor de correo en Supabase.";
+    case "database_error":
+      return "Supabase no pudo guardar la cuenta. Revisa el registro de Auth y los triggers de perfiles.";
+    case "hook_timeout":
+    case "hook_payload_over_size_limit":
+      return "La validación del registro tardó demasiado o rechazó los datos. Revisa los hooks de Auth en Supabase.";
     default:
+      if (message.includes("database error saving new user") || message.includes("error saving user")) {
+        return "Supabase no pudo guardar la cuenta. Revisa el registro de Auth y los triggers de perfiles.";
+      }
+      if (message.includes("captcha")) {
+        return "El registro requiere una verificación CAPTCHA que no se completó. Revisa la configuración CAPTCHA en Supabase.";
+      }
+      if (message.includes("failed to fetch") || getErrorName(error) === "AuthRetryableFetchError") {
+        return "No se pudo conectar con el servicio de autenticación. Revisa la conexión e inténtalo de nuevo.";
+      }
+      if (message.includes("faltan las variables de entorno de supabase")) {
+        return "La aplicación no tiene configurada la conexión con Supabase. Revisa las variables de entorno.";
+      }
+      if (flow === "register" && (code || (getErrorStatus(error) ?? 0) >= 500)) {
+        const diagnostic = code ? `código: ${code}` : `HTTP ${getErrorStatus(error)}`;
+        return `Supabase no pudo crear la cuenta (${diagnostic}). Revisa Auth en Supabase y comparte este dato si necesitas soporte.`;
+      }
       if (flow === "login") {
         return "No se pudo iniciar sesión. Revisa tus datos e inténtalo nuevamente.";
       }

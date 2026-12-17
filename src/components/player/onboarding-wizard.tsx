@@ -661,11 +661,11 @@ export default function OnboardingWizard({
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-full bg-white shadow-[0_0_30px_rgba(0, 207, 232,0.25)]">
             {teamLogo ? <img src={teamLogo} alt={`Escudo de ${teamName}`} className="mb-4 h-20 w-20 rounded-full bg-white object-contain p-1 shadow-[0_0_30px_rgba(0, 207, 232,0.25)]"/> : <Image
-              src="/escudo-academia.png"
+              src="/datafut-logo.png"
               alt="Datafut"
               fill
               priority
-              className="object-contain"
+              className="scale-[1.331] object-contain"
               sizes="80px"
             />}
           </div>
