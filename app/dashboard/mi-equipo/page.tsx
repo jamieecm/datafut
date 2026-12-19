@@ -3,7 +3,8 @@ import { isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
 import { Shield, Trophy } from "lucide-react";
 import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
-import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
+import { loadAcademy } from './academy';
+import TeamPicker from './team-picker';
 
 const club = "ACADEMIA SR";
 const standings = [
@@ -22,10 +23,8 @@ export default function Page() {
 }
 
 async function Team() {
-  const { supabase, user, profile } = await getAuthenticatedPlayer();
+  const { supabase, user, profile, confirmed: assigned, problem } = await loadAcademy();
   const nickname = profile.nickname?.trim() || "Jugador";
-  const assigned = process.env.NODE_ENV === "development" && !!user.email &&
-    user.email.toLowerCase() === process.env.SR_PLAYER_EMAIL?.trim().toLowerCase();
   const stats = assigned ? await supabase.from("player_stats")
     .select("pace, shooting, passing, dribbling, defending, physical")
     .eq("player_id", user.id).maybeSingle() : null;
@@ -38,9 +37,9 @@ async function Team() {
     <div className="mx-auto max-w-7xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-black tracking-tight">Mi Equipo</h1>
-        {assigned && <span className="text-xs text-amber-200">Simulación local · Datos deportivos ficticios</span>}
+        {assigned && <span className="text-xs text-amber-200">Datos deportivos simulados</span>}
       </header>
-      {!assigned ? <p className={panel}>Tu cuenta no tiene un equipo asignado en esta simulación.</p> : <>
+      {problem ? <p role="alert" className={panel}>{problem}</p> : !assigned ? <TeamPicker nickname={nickname} /> : <>
         <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-lime-200/15 bg-gradient-to-r from-[#173b21] to-[#102217] p-6">
           <div className="flex items-center gap-4"><Shield className="text-[#8af276]" size={42}/>
             <div><h2 className="text-2xl font-black">{club}</h2><p className="mt-1 text-sm text-green-100/75">Liga Metropolitana · Fecha 8 de 10</p></div>
