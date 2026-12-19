@@ -420,47 +420,21 @@ export default function OnboardingWizard({
 
       if (!stats) {
         currentStep = "crear las estadísticas iniciales";
-        const defaultAttributes: PlayerAttributes = {
-          pace: 50,
-          shooting: 50,
-          passing: 50,
-          dribbling: 50,
-          defending: 50,
-          physical: 50,
-        };
-        const initialRating = calculatePlayerRating(
-          selectedPrimaryPosition,
-          defaultAttributes
+        const { data: createdStats, error: createStatsError } = await supabase.rpc(
+          "initialize_player_stats"
         );
-        const { data: createdStats, error: createStatsError } = await supabase
-          .from("player_stats")
-          .insert({
-            player_id: user.id,
-            ...defaultAttributes,
-            overall: initialRating.overall,
-            rarity: initialRating.rarity,
-          })
-          .select("pace, shooting, passing, dribbling, defending, physical")
-          .single();
 
-        if (createStatsError?.code === "23505") {
-          // Another request may have initialized the row at the same time.
-          const { data: existingStats, error: reloadError } = await supabase
-            .from("player_stats")
-            .select("pace, shooting, passing, dribbling, defending, physical")
-            .eq("player_id", user.id)
-            .maybeSingle();
-
-          if (reloadError || !existingStats) {
-            throw reloadError ?? createStatsError;
-          }
-
-          stats = existingStats;
-        } else if (createStatsError) {
-          throw createStatsError;
-        } else {
-          stats = createdStats;
+        if (createStatsError?.code === "PGRST202" || createStatsError?.code === "42883") {
+          throw new Error(
+            "Falta aplicar supabase/migrations/20261215_player_stats_permissions.sql en Supabase."
+          );
         }
+        if (createStatsError) throw createStatsError;
+        if (!createdStats || typeof createdStats !== "object" || Array.isArray(createdStats)) {
+          throw new Error("Supabase no devolvió las estadísticas iniciales del jugador.");
+        }
+
+        stats = createdStats as NonNullable<typeof initialStats>;
       }
 
       if (!stats) {
