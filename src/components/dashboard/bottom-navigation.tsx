@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Target, Trophy, Users } from "lucide-react";
+import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Shield, Target, Trophy, Users } from "lucide-react";
 
 const items = [
   { href: "/dashboard", label: "Mi carta", icon: CreditCard },
@@ -12,6 +12,12 @@ const items = [
   { href: "/dashboard/desafios", label: "Desafíos", icon: Target },
   { href: "/dashboard/ranking", label: "Ranking", icon: Trophy },
   { href: "/dashboard/tecnico", label: "Modo DT", icon: ClipboardList },
+];
+
+const sidebarItems = [
+  items[0],
+  { href: "/dashboard/mi-equipo", label: "Mi Equipo", icon: Shield },
+  ...items.slice(1),
 ];
 
 export default function BottomNavigation() {
@@ -26,7 +32,7 @@ export default function BottomNavigation() {
         </Link>
         <p className="mb-2 mt-9 px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-600">Tu espacio</p>
         <nav aria-label="Navegación principal" className="space-y-1">
-          {items.map(({ href, label, icon: Icon }) => {
+          {sidebarItems.map(({ href, label, icon: Icon }) => {
             const active = href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
             return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs transition ${active ? "bg-[#36D414]/10 font-bold text-[#83ed71]" : "font-medium text-gray-400 hover:bg-white/[0.04] hover:text-white"}`}><Icon size={17} strokeWidth={active ? 2.5 : 2}/>{label}{active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#79e967]"/>}</Link>;
           })}

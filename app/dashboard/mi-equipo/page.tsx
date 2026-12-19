@@ -1,0 +1,68 @@
+import TeamSections from "./team-sections";
+import { isPlayerPosition } from "@/src/lib/player/rating";
+import { Suspense } from "react";
+import { Shield, Trophy } from "lucide-react";
+import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
+import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
+
+const club = "ACADEMIA SR";
+const standings = [
+  ["Unión Central", 6, 1, 1],
+  [club, 5, 2, 1],
+  ["Deportivo Sur", 4, 2, 2],
+  ["Estrella Norte", 2, 3, 3],
+  ["Los Robles", 1, 2, 5],
+  ["Atlético Valle", 0, 2, 6],
+] as const;
+const panel = "rounded-2xl border border-white/[.08] bg-white/[.03] p-5 sm:p-6";
+const title = "mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#8af276]";
+
+export default function Page() {
+  return <Suspense fallback={<p className="p-6 text-white">Cargando Mi Equipo…</p>}><Team /></Suspense>;
+}
+
+async function Team() {
+  const { supabase, user, profile } = await getAuthenticatedPlayer();
+  const nickname = profile.nickname?.trim() || "Jugador";
+  const assigned = process.env.NODE_ENV === "development" && !!user.email &&
+    user.email.toLowerCase() === process.env.SR_PLAYER_EMAIL?.trim().toLowerCase();
+  const stats = assigned ? await supabase.from("player_stats")
+    .select("pace, shooting, passing, dribbling, defending, physical")
+    .eq("player_id", user.id).maybeSingle() : null;
+  const player = stats?.data && isPlayerPosition(profile.position) ? {
+    name: nickname, position: profile.position, avatar: profile.avatar_url || "",
+    attributes: stats.data
+  } : null;
+  return <main className="min-h-screen bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
+    <DashboardSubpageHeader nickname={nickname}/>
+    <div className="mx-auto max-w-7xl space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-black tracking-tight">Mi Equipo</h1>
+        {assigned && <span className="text-xs text-amber-200">Simulación local · Datos deportivos ficticios</span>}
+      </header>
+      {!assigned ? <p className={panel}>Tu cuenta no tiene un equipo asignado en esta simulación.</p> : <>
+        <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-lime-200/15 bg-gradient-to-r from-[#173b21] to-[#102217] p-6">
+          <div className="flex items-center gap-4"><Shield className="text-[#8af276]" size={42}/>
+            <div><h2 className="text-2xl font-black">{club}</h2><p className="mt-1 text-sm text-green-100/75">Liga Metropolitana · Fecha 8 de 10</p></div>
+          </div>
+          <div className="flex gap-6 text-center">
+            <div><strong className="text-4xl text-[#8af276]">2.º</strong><p className="text-xs">Posición</p></div>
+            <div className="border-l border-white/15 pl-6"><strong className="text-4xl">17</strong><p className="text-xs">Puntos</p></div>
+          </div>
+        </section>
+        <TeamSections player={player} nickname={nickname} account={user.id}>
+          <section className={panel}>
+            <h2 className={title}><Trophy size={17}/>Tabla de posiciones</h2>
+            <table className="w-full text-center text-xs tabular-nums sm:text-sm">
+              <thead className="text-gray-400"><tr>{["#","Equipo","PJ","G","E","P","Pts."].map(h=><th key={h} className="pb-3 text-center first:w-7 nth-2:text-left">{h}</th>)}</tr></thead>
+              <tbody>{standings.map(([team,w,d,l],i)=><tr key={team} className={team===club?"bg-lime-400/10 font-bold text-lime-300":"border-t border-white/10"}>
+                <td className="py-3">{i+1}</td><th scope="row" className="text-left">{team}</th>
+                <td>{w+d+l}</td><td>{w}</td><td>{d}</td><td>{l}</td><td className="font-black">{w*3+d}</td>
+              </tr>)}</tbody>
+            </table>
+          </section>
+        </TeamSections>
+      </>}
+    </div>
+  </main>;
+}

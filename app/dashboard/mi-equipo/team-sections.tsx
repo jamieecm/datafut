@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import PlayerCard from "@/src/components/player/player-card";
+import { calculatePlayerRating } from "@/src/lib/player/rating";
+import { matches, squad, nextSaturday, type Player } from "./season";
+
+const panel = "rounded-2xl border border-white/10 bg-white/[.03] p-5";
+const heading = "mb-4 text-xs font-bold uppercase tracking-widest text-[#8af276]";
+const controls = "rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-white/10 aria-pressed:bg-[#8af276] aria-pressed:text-black";
+const tabs = ["Resumen","Plantilla","Ranking","Calendario"];
+const options = ["Asistiré","No asistiré","Por confirmar"];
+const labels = ["Goles","Asistencias","MVP","Vallas invictas","Asistencia","Amarillas","OVR"];
+const week = 7*86400000;
+const date = (ms:number) => new Date(ms).toLocaleDateString("es-CL",{
+  timeZone:"America/Santiago",weekday:"short",day:"numeric",month:"short"
+});
+function rating(p:Player) {
+  return calculatePlayerRating(p.position,p.attributes);
+}
+function count(ids:number[],id:number) {
+  return ids.filter(n=>n===id).length;
+}
+const gf = matches.flatMap(m=>m.goals);
+const ga = matches.reduce((n,m)=>n+m.against,0);
+
+export default function TeamSections({player,nickname,account,children}:{
+  player:Player|null; nickname:string; account:string; children:ReactNode;
+}) {
+  const [tab,select] = useState(0);
+  const [selected,pick] = useState(14);
+  const [metric,rank] = useState(0);
+  const [now,tick] = useState(0);
+  const [answer,respond] = useState(2);
+  const [warning,warn] = useState(false);
+  const next = now ? nextSaturday(new Date(now)) : 0;
+  const key = next ? "sr-demo:"+account+":"+next : "";
+  useEffect(()=>{
+    const update=()=>tick(Date.now());
+    update();
+    const timer=setInterval(update,30000);
+    return ()=>clearInterval(timer);
+  },[]);
+  useEffect(()=>{
+    if(!key) return;
+    const load = window.setTimeout(()=>{
+    try {
+      const value=localStorage.getItem(key);
+      respond(value==="0"?0:value==="1"?1:2);
+    } catch { warn(true); }
+    },0);
+    return ()=>window.clearTimeout(load);
+  },[key]);
+  const minutes=Math.ceil((next-now)/60000);
+  const roster = [...squad,player].map((p,i)=>{
+    const id=i+1;
+    const scores=[
+      count(gf,id),count(matches.flatMap(m=>m.assists),id),
+      count(matches.map(m=>m.mvp),id),id===1?2:0,
+      id<=10 || id===14 ? 100 : id===11?88:63,
+      count(matches.map(m=>m.yellow),id),p?rating(p).overall:0
+    ];
+    return {id,p,name:p?.name||nickname,scores};
+  });
+  const name=(id:number)=>roster[id-1].name;
+  const chosen=roster[selected-1];
+  const card=chosen.p && rating(chosen.p);
+  const ranking=roster.filter(row=>row.scores[metric]>0).sort((a,b)=>b.scores[metric]-a.scores[metric]);
+  const upcoming = <section className={panel}>
+    <h2 className={heading}>Próximo partido</h2>
+    <p className="text-lg font-black">ACADEMIA SR vs. Unión Central</p>
+    <p className="my-2 text-sm">{next ? date(next) : "Sábado"} · 16:00 h · Chile</p>
+    <p className="text-sm text-gray-400">Complejo Norte · Cancha 2</p>
+    {next>0 && <p className="my-3 text-xl font-bold tabular-nums text-[#8af276]">Faltan {Math.floor(minutes/1440)} d {Math.floor(minutes/60)%24} h {minutes%60} min</p>}
+    <details><summary className="cursor-pointer text-sm font-semibold">Citación y asistencia · {answer===2?"Pendiente":options[answer]}</summary>
+      <p className="my-3 text-sm">15:15 h · Uniforme titular · {10+Number(answer===0)} de 14 confirmados</p>
+      <div className="flex flex-wrap gap-1">{options.map((o,i)=><button disabled={!key} key={o} className={controls} aria-pressed={answer===i} onClick={()=>{
+        respond(i);
+        try {localStorage.setItem(key,String(i));warn(false);} catch {warn(true);}
+      }}>{o}</button>)}</div>
+      <p className="mt-2 text-xs text-gray-400">{warning?"No se pudo guardar en este navegador.":"Tu respuesta solo se guarda en este navegador."}</p>
+    </details>
+  </section>;
+  const history=<section className={panel}>
+    <h2 className={heading}>Resultados · ACADEMIA SR</h2>
+    {matches.map((m,i)=><details key={i} className="border-t border-white/10 py-3 text-sm">
+      <summary className="cursor-pointer"><span className="mr-3 text-gray-400">F{i+1}</span>
+        <strong className="mr-3 text-[#8af276]">{m.goals.length} – {m.against}</strong>{m.rival}</summary>
+      <div className="mt-3 space-y-2 text-xs leading-5 text-gray-300">
+        <p>{next?date(next-(8-i)*week):""} · MVP {name(m.mvp)} · Amarilla {name(m.yellow)}</p>
+        {m.goals.map((id,j)=><p key={j}>Gol de {name(id)}{m.assists[j]?" · Asistencia de "+name(m.assists[j]):""}</p>)}
+        <p>4-3-3 · Titulares {roster.filter(r=>r.id<=10 || r.id===14).map(r=>r.name).join(", ")}</p>
+        <p>70′ · Entra {name(11)} por {name(10)}</p>
+      </div>
+    </details>).reverse().slice(0,tab===0?3:8)}
+    {tab===0 && <button className={controls+" text-green-300"} onClick={()=>select(3)}>Calendario completo →</button>}
+  </section>;
+  return <>
+    <nav aria-label="Secciones de Mi Equipo" className="flex flex-wrap gap-1 border-b border-white/10 pb-3">
+      {tabs.map((t,i)=><button key={t} className={controls} aria-pressed={i===tab} onClick={()=>select(i)}>{t}</button>)}
+    </nav>
+    {tab===0 && <div className="grid items-start gap-4 lg:grid-cols-2">
+      {upcoming}
+      <section className={panel}><h2 className={heading}>Últimos 5 partidos</h2>
+        <div className="flex gap-2">{matches.slice(-5).map((m,i)=>{
+          const d=m.goals.length-m.against;
+          return <span key={i} title={"vs. "+m.rival} className={"grid size-9 place-items-center rounded-full text-sm font-black "+(d>0?"bg-green-400/15 text-green-300":d===0?"bg-yellow-300/15 text-yellow-200":"bg-red-400/15 text-red-300")}>{d>0?"G":d===0?"E":"P"}</span>;
+        })}</div>
+        <p className="mt-4 text-sm">Temporada · 5 victorias · 2 empates · 1 derrota</p>
+        <p className="mt-2 text-xs text-gray-400">{gf.length} a favor · {ga} en contra · +{gf.length-ga} diferencia · 70,8 % de rendimiento</p>
+      </section>
+      {children}{history}
+    </div>}
+    {tab===1 && <div className="grid items-start gap-5 md:grid-cols-[minmax(260px,330px)_1fr]">
+      <div className="mx-auto w-full max-w-[330px]" aria-live="polite">
+        {chosen.p && card ? <PlayerCard nickname={chosen.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
+          stats={{...card.attributes,overall:card.overall}} rarity={card.rarity}/> : <p>No se pudo cargar tu carta. Vuelve a intentarlo.</p>}
+        <p className="mt-3 text-center text-sm">{chosen.scores[0]} goles · {chosen.scores[1]} asistencias · {chosen.scores[2]} MVP</p>
+      </div>
+      <section className={panel}><h2 className={heading}>Plantilla · 14 jugadores</h2>
+        <div className="max-h-[470px] overflow-y-auto">{[roster[13],...roster.slice(0,13)].map(({id,name,p,scores})=>
+          <button key={id} onClick={()=>pick(id)} aria-pressed={selected===id}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-white/5 aria-pressed:bg-green-400/10 aria-pressed:text-green-300">
+            <span className="w-6 text-gray-400">{id}</span><span className="w-10 font-bold">{p?.position}</span>
+            <span className="min-w-0 flex-1 truncate">{name}{id===14?" (tú)":id===3?" · Capitán":id===7?" · Subcapitán":""}
+              <small className="block text-gray-400">{id===14?options[answer]:id<=10?"Disponible":id===11?"Baja":"Por confirmar"}</small>
+            </span><b>{scores[6]||"—"} OVR</b>
+          </button>)}</div>
+      </section>
+    </div>}
+    {tab===2 && <section className={panel}>
+      <label className={heading}>Ranking interno
+        <select className="ml-3 rounded-lg bg-[#16291a] p-2 text-white" value={metric} onChange={e=>rank(Number(e.target.value))}>
+          {labels.map((l,i)=><option value={i} key={l}>{l}</option>)}
+        </select>
+      </label>
+      {ranking.map(row=><button key={row.id} className="flex w-full cursor-pointer gap-4 border-b border-white/10 py-4 text-left text-sm hover:text-green-300"
+        onClick={()=>{pick(row.id);select(1);}}>
+        <span>{ranking.findIndex(r=>r.scores[metric]===row.scores[metric])+1}.</span>
+        <span className="flex-1">{row.name}{row.id===14?" (tú)":""}</span>
+        <strong>{row.scores[metric]}{metric===4?"%":""}</strong>
+      </button>)}
+    </section>}
+    {tab===3 && <div className="grid items-start gap-4 lg:grid-cols-2"><div className="space-y-4">{upcoming}
+      <section className={panel}><h2 className={heading}>Fecha 10 · {next?date(next+week):""}</h2>Atlético Valle vs. ACADEMIA SR · 16:00 h</section>
+    </div>{history}</div>}
+  </>;
+}
