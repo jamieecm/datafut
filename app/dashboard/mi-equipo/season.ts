@@ -1,22 +1,33 @@
+import names from "./liga-norte.json";
 import type { PlayerAttributes, PlayerPosition } from "@/src/lib/player/rating";
 
 export type Player = { name:string; position:PlayerPosition; avatar:string; attributes:PlayerAttributes };
-export const squad: Player[] = ([
-  ["Felipe Rojas","POR",65,41,76,64,89,84],
-  ["Diego Pérez","LD",88,58,71,78,75,78],
-  ["Tomás Leiva","DFC",73,45,70,63,90,89],
-  ["Joaquín Lara","DFC",69,55,68,64,83,87],
-  ["Iván Cruz","LI",83,50,70,74,74,75],
-  ["Diego Vera","MCD",73,69,84,76,85,82],
-  ["Matías Soto","MC",78,76,89,82,70,80],
-  ["Benja Silva","MCO",84,81,88,86,55,74],
-  ["Lucas Díaz","DC",87,91,72,84,46,85],
-  ["Max Vidal","EI",91,77,80,85,50,71],
-  ["Álex Mora","ED",84,75,72,81,44,70],
-  ["Pablo Reyes","POR",60,36,63,52,75,77],
-  ["Vicente Ruiz","MC",72,65,76,74,65,70]
-] satisfies [string,PlayerPosition,number,number,number,number,number,number][]).map(
-  ([name,position,pace,shooting,passing,dribbling,defending,physical],i) => {
+const templates = [
+  ["POR",65,41,76,64,89,84],
+  ["LD",88,58,71,78,75,78],
+  ["DFC",73,45,70,63,90,89],
+  ["DFC",69,55,68,64,83,87],
+  ["LI",83,50,70,74,74,75],
+  ["MCD",73,69,84,76,85,82],
+  ["MC",78,76,89,82,70,80],
+  ["MCO",84,81,88,86,55,74],
+  ["DC",87,91,72,84,46,85],
+  ["EI",91,77,80,85,50,71],
+  ["ED",84,75,72,81,44,70],
+  ["POR",60,36,63,52,75,77],
+  ["MC",72,65,76,74,65,70]
+] satisfies [PlayerPosition,number,number,number,number,number,number][];
+
+export function buildSquad(nickname:string, player:Player|null) {
+  // Presentation aliases only. The signed-in card always comes from the current session.
+  const alias = nickname.trim().toUpperCase();
+  const ownName = names.find(name => name === alias ||
+    (alias === "LENY" && name === "LENISS CESPEDES A.") ||
+    (alias === "JAIME" && name === "JAIME CARRASCO M.")) ?? nickname;
+  const others = names.filter(name => name !== ownName);
+  const members: (Player|null)[] = others.map((name,index) => {
+    const i = index < 13 ? index : index + 1;
+    const [position,pace,shooting,passing,dribbling,defending,physical] = templates[index % templates.length];
     const color = position==="POR" ? "#7842ad" : "#09523d";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
       <path fill="${color}" stroke="#aff489" stroke-width="3" d="M87 12Q120 38 153 12L195 28 232 84 194 105 181 86 184 190H56L59 86 46 105 8 84 45 28Z"/>
@@ -24,8 +35,10 @@ export const squad: Player[] = ([
       <g text-anchor="middle" font-family="Arial" font-weight="bold" fill="white"><text x="120" y="66" font-size="14">ACADEMIA SR</text><text x="120" y="157" font-size="94">${i+1}</text></g></svg>`;
     return { name, position, avatar:"data:image/svg+xml,"+encodeURIComponent(svg),
       attributes:{pace,shooting,passing,dribbling,defending,physical} };
-  }
-);
+  });
+  members.splice(13, 0, player);
+  return { members, ownName };
+}
 
 // Shirt numbers identify simulated events. Number 14 belongs to the signed-in player.
 export const matches: { rival:string; against:number; goals:number[]; assists:number[]; mvp:number; yellow:number }[] = [

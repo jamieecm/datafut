@@ -19,7 +19,7 @@ const shortcuts = [
   { href: "/dashboard/desafios", title: "Entrenar", description: "Completa retos de la semana", icon: Target, color: "text-[#8af276]", tint: "bg-[#36d414]/10" },
   { href: "/dashboard/tecnico", title: "Modo Técnico", description: "Prepara esquemas y partidos", icon: ClipboardList, color: "text-violet-300", tint: "bg-violet-400/10" },
   { href: "/dashboard/comunidad", title: "Vestuario", description: "Conecta con la comunidad", icon: Users, color: "text-amber-200", tint: "bg-amber-300/10" },
-  { href: "/dashboard/ranking", title: "Rankings", description: "Mira las tablas de la academia", icon: Trophy, color: "text-rose-300", tint: "bg-rose-400/10" },
+  { href: "/dashboard/mi-equipo", title: "Mi Equipo", description: "Consulta el resumen de tu equipo", icon: Trophy, color: "text-rose-300", tint: "bg-rose-400/10" },
 ];
 
 export default function DashboardPage() {

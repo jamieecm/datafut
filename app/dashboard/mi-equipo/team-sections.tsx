@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import leagueGoals from "./goles-liga-norte.json";
 import PlayerCard from "@/src/components/player/player-card";
 import { calculatePlayerRating } from "@/src/lib/player/rating";
-import { matches, squad, nextSaturday, type Player } from "./season";
+import { matches, buildSquad, nextSaturday, type Player } from "./season";
 
 const panel = "rounded-2xl border border-white/10 bg-white/[.03] p-5";
 const heading = "mb-4 text-xs font-bold uppercase tracking-widest text-[#8af276]";
@@ -21,6 +23,7 @@ function rating(p:Player) {
 function count(ids:number[],id:number) {
   return ids.filter(n=>n===id).length;
 }
+const goalsByName = new Map(Object.entries(leagueGoals));
 const gf = matches.flatMap(m=>m.goals);
 const ga = matches.reduce((n,m)=>n+m.against,0);
 
@@ -28,7 +31,14 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
   venue:string; opponent:string; readOnly:boolean;
   player:Player|null; nickname:string; account:string; children:ReactNode;
 }) {
-  const [tab,select] = useState(0);
+  const params = useSearchParams();
+  const tab = Math.max(0, tabs.findIndex(t => t.toLowerCase() === params.get("seccion")));
+  function select(index: number) {
+    const url = new URL(window.location.href);
+    if (index === 0) url.searchParams.delete("seccion");
+    else url.searchParams.set("seccion", tabs[index].toLowerCase());
+    window.history.replaceState(null, "", url);
+  }
   const [selected,pick] = useState(14);
   const [metric,rank] = useState(0);
   const [now,tick] = useState(0);
@@ -53,15 +63,17 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     return ()=>window.clearTimeout(load);
   },[key]);
   const minutes=Math.ceil((next-now)/60000);
-  const roster = [...squad,player].map((p,i)=>{
+  const { members, ownName } = buildSquad(nickname,player);
+  const roster = members.map((p,i)=>{
     const id=i+1;
+    const name = id === 14 ? ownName : p?.name || nickname;
     const scores=[
-      count(gf,id),count(matches.flatMap(m=>m.assists),id),
+      goalsByName.get(name) ?? 0,count(matches.flatMap(m=>m.assists),id),
       count(matches.map(m=>m.mvp),id),id===1?2:0,
       id<=10 || id===14 ? 100 : id===11?88:63,
       count(matches.map(m=>m.yellow),id),p?rating(p).overall:0
     ];
-    return {id,p,name:p?.name||nickname,scores};
+    return {id,p,name,scores};
   });
   const name=(id:number)=>roster[id-1].name;
   const chosen=roster[selected-1];
@@ -74,7 +86,7 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     <p className="text-sm text-gray-400">{venue}</p>
     {next>0 && <p className="my-3 text-xl font-bold tabular-nums text-[#8af276]">Faltan {Math.floor(minutes/1440)} d {Math.floor(minutes/60)%24} h {minutes%60} min</p>}
     <details><summary className="cursor-pointer text-sm font-semibold">Citación y asistencia · {answer===2?"Pendiente":options[answer]}</summary>
-      <p className="my-3 text-sm">15:15 h · Uniforme titular · {10+Number(answer===0)} de 14 confirmados</p>
+      <p className="my-3 text-sm">15:15 h · Uniforme titular · {10+Number(answer===0)} de {roster.length} confirmados</p>
       <div className="flex flex-wrap gap-1">{options.map((o,i)=><button disabled={readOnly || !key} key={o} className={controls} aria-pressed={answer===i} onClick={()=>{
         respond(i);
         try {localStorage.setItem(key,String(i));warn(false);} catch {warn(true);}
@@ -114,12 +126,12 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     </div>}
     {tab===1 && <div className="grid items-start gap-5 md:grid-cols-[minmax(260px,330px)_1fr]">
       <div className="mx-auto w-full max-w-[330px]" aria-live="polite">
-        {chosen.p && card ? <PlayerCard nickname={chosen.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
+        {chosen.p && card ? <PlayerCard nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
           stats={{...card.attributes,overall:card.overall}} rarity={card.rarity}/> : <p>No se pudo cargar tu carta. Vuelve a intentarlo.</p>}
         <p className="mt-3 text-center text-sm">{chosen.scores[0]} goles · {chosen.scores[1]} asistencias · {chosen.scores[2]} MVP</p>
       </div>
-      <section className={panel}><h2 className={heading}>Plantilla · 14 jugadores</h2>
-        <div className="max-h-[470px] overflow-y-auto">{[roster[13],...roster.slice(0,13)].map(({id,name,p,scores})=>
+      <section className={panel}><h2 className={heading}>Plantilla · {roster.length} jugadores</h2>
+        <div className="max-h-[470px] overflow-y-auto">{[roster[13],...roster.filter(row=>row.id!==14)].map(({id,name,p,scores})=>
           <button key={id} onClick={()=>pick(id)} aria-pressed={selected===id}
             className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-white/5 aria-pressed:bg-green-400/10 aria-pressed:text-green-300">
             <span className="w-6 text-gray-400">{id}</span><span className="w-10 font-bold">{p?.position}</span>
