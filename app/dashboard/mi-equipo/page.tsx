@@ -1,6 +1,7 @@
 import TeamSections from "./team-sections";
 import { isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
+import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 import { Shield, Trophy } from "lucide-react";
 import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
 import { loadAcademy } from './academy';
@@ -19,7 +20,7 @@ const panel = "rounded-2xl border border-white/[.08] bg-white/[.03] p-5 sm:p-6";
 const title = "mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#8af276]";
 
 export default function Page() {
-  return <Suspense fallback={<p className="p-6 text-white">Cargando Mi Equipo…</p>}><Team /></Suspense>;
+  return <Suspense fallback={<RouteLoadingSkeleton message="" />}><Team /></Suspense>;
 }
 
 async function Team() {
