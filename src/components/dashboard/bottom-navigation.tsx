@@ -6,14 +6,13 @@ import { Settings, Pencil, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Shield, Target, Trophy, Users } from "lucide-react";
+import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Shield, Target, Users } from "lucide-react";
 
 const baseItems = [
   { href: "/dashboard", label: "Mi carta", icon: CreditCard },
   { href: "/dashboard/progreso", label: "Stats", icon: ChartNoAxesColumn },
   { href: "/dashboard/comunidad", label: "Social", icon: Users },
   { href: "/dashboard/desafios", label: "Desafíos", icon: Target },
-  { href: "/dashboard/ranking", label: "Ranking", icon: Trophy },
   { href: "/dashboard/tecnico", label: "Modo DT", icon: ClipboardList },
 ];
 
