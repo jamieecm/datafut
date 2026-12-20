@@ -58,7 +58,7 @@ async function DashboardContent() {
       <div className="pointer-events-none absolute -right-48 top-[620px] h-[460px] w-[460px] rounded-full bg-emerald-400/[0.035] blur-[150px]" />
       <header className="relative mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-white/[0.07] bg-white/[0.025] px-4 py-3 backdrop-blur sm:px-5">
         <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#36d414]/10 text-[#8af276]"><Activity size={19}/></div><div><p className="text-xs font-black uppercase tracking-wide sm:text-sm">Mi espacio</p><p className="mt-0.5 text-[9px] font-bold tracking-[0.18em] text-[#70e65c]">PLAYER PLATFORM</p></div></div>
-        <form action={signOut}><button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-gray-300 transition hover:border-white/25 hover:bg-white/5 hover:text-white"><LogOut size={15}/><span>Salir</span></button></form>
+        <form action={signOut} className="xl:hidden"><button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-gray-300 transition hover:border-white/25 hover:bg-white/5 hover:text-white"><LogOut size={15}/><span>Salir</span></button></form>
       </header>
 
       <div className="relative mx-auto max-w-7xl pb-8 pt-7 sm:pt-10">
