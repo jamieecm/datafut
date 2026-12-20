@@ -23,7 +23,7 @@ export default function Page() {
 }
 
 async function Team() {
-  const { supabase, user, profile, confirmed: assigned, problem } = await loadAcademy();
+  const { supabase, user, profile, team: academy, confirmed: assigned, problem } = await loadAcademy();
   const nickname = profile.nickname?.trim() || "Jugador";
   const stats = assigned ? await supabase.from("player_stats")
     .select("pace, shooting, passing, dribbling, defending, physical")
@@ -49,7 +49,8 @@ async function Team() {
             <div className="border-l border-white/15 pl-6"><strong className="text-4xl">17</strong><p className="text-xs">Puntos</p></div>
           </div>
         </section>
-        <TeamSections player={player} nickname={nickname} account={user.id}>
+        <TeamSections venue={academy?.match_venue} opponent={academy?.match_opponent}
+          readOnly={profile.role === "coach"} player={player} nickname={nickname} account={user.id}>
           <section className={panel}>
             <h2 className={title}><Trophy size={17}/>Tabla de posiciones</h2>
             <table className="w-full text-center text-xs tabular-nums sm:text-sm">

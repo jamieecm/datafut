@@ -16,7 +16,7 @@ export async function getAuthenticatedPlayer() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("nickname, position, avatar_url, onboarding_completed")
+    .select("nickname, position, avatar_url, onboarding_completed, role, team_id")
     .eq("id", user.id)
     .maybeSingle();
 
