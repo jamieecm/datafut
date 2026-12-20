@@ -4,7 +4,7 @@ export async function loadAcademy() {
   const account = await getAuthenticatedPlayer();
   const { supabase, user } = account;
   const [team, membership] = await Promise.all([
-    supabase.from("teams").select("id,slug").eq("slug", "academia").maybeSingle(),
+    supabase.from("teams").select("id,slug,match_venue,match_opponent").eq("slug", "academia").maybeSingle(),
     supabase.from("profiles").select("team_id,role").eq("id", user.id).single(),
   ]);
   const id = team.data?.id;

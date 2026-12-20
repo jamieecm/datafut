@@ -24,7 +24,8 @@ function count(ids:number[],id:number) {
 const gf = matches.flatMap(m=>m.goals);
 const ga = matches.reduce((n,m)=>n+m.against,0);
 
-export default function TeamSections({player,nickname,account,children}:{
+export default function TeamSections({venue,opponent,readOnly,player,nickname,account,children}:{
+  venue:string; opponent:string; readOnly:boolean;
   player:Player|null; nickname:string; account:string; children:ReactNode;
 }) {
   const [tab,select] = useState(0);
@@ -68,17 +69,17 @@ export default function TeamSections({player,nickname,account,children}:{
   const ranking=roster.filter(row=>row.scores[metric]>0).sort((a,b)=>b.scores[metric]-a.scores[metric]);
   const upcoming = <section className={panel}>
     <h2 className={heading}>Próximo partido</h2>
-    <p className="text-lg font-black">ACADEMIA SR vs. Unión Central</p>
+    <p className="text-lg font-black">ACADEMIA SR vs. {opponent}</p>
     <p className="my-2 text-sm">{next ? date(next) : "Sábado"} · 16:00 h · Chile</p>
-    <p className="text-sm text-gray-400">Complejo Norte · Cancha 2</p>
+    <p className="text-sm text-gray-400">{venue}</p>
     {next>0 && <p className="my-3 text-xl font-bold tabular-nums text-[#8af276]">Faltan {Math.floor(minutes/1440)} d {Math.floor(minutes/60)%24} h {minutes%60} min</p>}
     <details><summary className="cursor-pointer text-sm font-semibold">Citación y asistencia · {answer===2?"Pendiente":options[answer]}</summary>
       <p className="my-3 text-sm">15:15 h · Uniforme titular · {10+Number(answer===0)} de 14 confirmados</p>
-      <div className="flex flex-wrap gap-1">{options.map((o,i)=><button disabled={!key} key={o} className={controls} aria-pressed={answer===i} onClick={()=>{
+      <div className="flex flex-wrap gap-1">{options.map((o,i)=><button disabled={readOnly || !key} key={o} className={controls} aria-pressed={answer===i} onClick={()=>{
         respond(i);
         try {localStorage.setItem(key,String(i));warn(false);} catch {warn(true);}
       }}>{o}</button>)}</div>
-      <p className="mt-2 text-xs text-gray-400">{warning?"No se pudo guardar en este navegador.":"Tu respuesta solo se guarda en este navegador."}</p>
+      <p className="mt-2 text-xs text-gray-400">{readOnly?"Solo lectura":warning?"No se pudo guardar en este navegador.":"Tu respuesta solo se guarda en este navegador."}</p>
     </details>
   </section>;
   const history=<section className={panel}>

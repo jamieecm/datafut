@@ -1,11 +1,13 @@
 "use client";
 
+import { access } from "@/src/lib/access";
+import { Settings, Pencil } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Shield, Target, Trophy, Users } from "lucide-react";
 
-const items = [
+const baseItems = [
   { href: "/dashboard", label: "Mi carta", icon: CreditCard },
   { href: "/dashboard/progreso", label: "Stats", icon: ChartNoAxesColumn },
   { href: "/dashboard/comunidad", label: "Social", icon: Users },
@@ -14,13 +16,13 @@ const items = [
   { href: "/dashboard/tecnico", label: "Modo DT", icon: ClipboardList },
 ];
 
-const sidebarItems = [
-  items[0],
-  { href: "/dashboard/mi-equipo", label: "Mi Equipo", icon: Shield },
-  ...items.slice(1),
-];
-
-export default function BottomNavigation() {
+export default function BottomNavigation({ role }: { role: string }) {
+  const rights = access(role);
+  const items = baseItems.filter(item => rights.technical || item.href !== "/dashboard/tecnico");
+  items.splice(1, 0, { href: "/dashboard/mi-equipo", label: "Mi Equipo", icon: Shield });
+  if (rights.profile) items.push({ href: "/dashboard/perfil", label: "Mi perfil", icon: Pencil });
+  if (rights.admin) items.push({ href: "/dashboard/admin", label: "Administración", icon: Settings });
+  const sidebarItems = items;
   const pathname = usePathname();
 
   return (
@@ -41,7 +43,7 @@ export default function BottomNavigation() {
       </aside>
       <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-40 flex justify-center xl:hidden">
         <div className="w-full border-t border-white/10 bg-[#0c120e]/95 px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(0,0,0,.42)] backdrop-blur-xl sm:px-3">
-          <div className="mx-auto grid max-w-2xl grid-flow-col auto-cols-fr gap-0.5 overflow-x-auto">
+          <div className="mx-auto grid max-w-2xl grid-flow-col auto-cols-[minmax(64px,1fr)] gap-0.5 overflow-x-auto">
             {items.map(({ href, label, icon: Icon }) => {
               const active = href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
               return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[9px] transition active:scale-95 sm:min-h-14 sm:text-[10px] ${active ? "bg-[#36D414]/10 text-[#75e964]" : "text-gray-500 hover:bg-white/[0.04] hover:text-white"}`}><Icon size={18} strokeWidth={active ? 2.5 : 2}/><span className={`max-w-full truncate ${active ? "font-bold" : "font-medium"}`}>{label}</span></Link>;

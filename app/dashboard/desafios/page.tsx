@@ -60,13 +60,13 @@ async function ChallengesContent() {
           <p className="text-xs leading-5 text-gray-400">Cada ejercicio completado mejora en <strong className="text-white">2 puntos</strong> el atributo relacionado. El OVR y la categoría de la tarjeta se recalculan con tus atributos y tu posición principal.</p>
         </div>
 
-        <ChallengeBoard
+        <fieldset disabled={profile.role === "coach"} className="min-w-0"><ChallengeBoard
           weekStart={weekStart}
           completedChallenges={(completionRows ?? []).map((row) => row.challenge_id)}
           challengeStorageReady={!completionError}
           initialOverall={rating.overall}
           initialAttributes={rating.attributes}
-        />
+        /></fieldset>
       </div>
     </main>
   );

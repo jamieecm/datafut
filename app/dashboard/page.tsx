@@ -1,3 +1,4 @@
+import { access } from "@/src/lib/access";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -32,7 +33,7 @@ async function DashboardContent() {
   if (error || !user) redirect("/");
 
   const [profileResult, statsResult] = await Promise.all([
-    supabase.from("profiles").select("nickname, position, avatar_url, onboarding_completed").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("nickname, position, avatar_url, onboarding_completed, role").eq("id", user.id).maybeSingle(),
     supabase.from("player_stats").select("pace, shooting, passing, dribbling, defending, physical").eq("player_id", user.id).single(),
   ]);
   const { data: profile, error: profileError } = profileResult;
@@ -78,7 +79,7 @@ async function DashboardContent() {
             <section className="rounded-2xl border border-white/[0.08] bg-[#101610] p-4 sm:p-5">
               <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#8af276]">Acceso rápido</p><h2 className="mt-1 text-base font-black sm:text-lg">¿Qué quieres hacer hoy?</h2></div><Goal size={18} className="text-[#8af276]"/></div>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {shortcuts.map(({ href, title, description, icon: Icon, color, tint }) => <Link key={href} href={href} className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-white/15 hover:bg-white/[.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#75e964]"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tint} ${color}`}><Icon size={18}/></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-bold text-white">{title}</span><span className="mt-0.5 block truncate text-[10px] text-gray-500">{description}</span></span><ArrowRight size={14} className="shrink-0 text-gray-600 transition group-hover:translate-x-0.5 group-hover:text-white"/></Link>)}
+                {shortcuts.filter(item => access(profile.role).technical || item.href !== "/dashboard/tecnico").map(({ href, title, description, icon: Icon, color, tint }) => <Link key={href} href={href} className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.06] bg-black/15 p-3 transition hover:border-white/15 hover:bg-white/[.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#75e964]"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tint} ${color}`}><Icon size={18}/></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-bold text-white">{title}</span><span className="mt-0.5 block truncate text-[10px] text-gray-500">{description}</span></span><ArrowRight size={14} className="shrink-0 text-gray-600 transition group-hover:translate-x-0.5 group-hover:text-white"/></Link>)}
               </div>
             </section>
             <Link href="/dashboard/progreso" className="flex flex-col gap-3 rounded-2xl border border-sky-300/10 bg-sky-300/[.035] p-4 transition hover:bg-sky-300/[.06] sm:flex-row sm:items-center sm:justify-between sm:p-5">
