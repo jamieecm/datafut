@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { Activity, Target } from "lucide-react";
 
 import ChallengeBoard from "@/src/components/dashboard/challenge-board";
-import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import { calculatePlayerRating, isPlayerPosition, type PlayerAttributes } from "@/src/lib/player/rating";
@@ -47,7 +46,6 @@ async function ChallengesContent() {
 
   return (
     <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
-      <DashboardSubpageHeader nickname={profile.nickname?.trim() || "Jugador"} />
       <div className="mx-auto max-w-7xl">
         <header className="mb-6">
           <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#b4f17c]"><Activity size={14} /> Mejora semana a semana</span>

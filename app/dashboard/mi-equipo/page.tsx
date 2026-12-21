@@ -3,7 +3,6 @@ import { isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 import { Shield, Trophy } from "lucide-react";
-import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
 import { loadAcademy } from './academy';
 import TeamPicker from './team-picker';
 
@@ -34,7 +33,6 @@ async function Team() {
     attributes: stats.data
   } : null;
   return <main className="min-h-screen bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
-    <DashboardSubpageHeader nickname={nickname}/>
     <div className="mx-auto max-w-7xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-black tracking-tight">Mi Equipo</h1>

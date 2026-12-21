@@ -1,29 +1,32 @@
 "use client";
 
-import { access } from "@/src/lib/access";
-import { signOut } from "@/app/auth/actions";
-import { Settings, Pencil, LogOut } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Activity, ChartNoAxesColumn, ClipboardList, CreditCard, Shield, Target, Users } from "lucide-react";
+import Link from "next/link";
+import { ChartNoAxesColumn, ClipboardList, CreditCard, LogOut, Menu, Pencil, Settings, Shield, Target, Users } from "lucide-react";
+
+import { signOut } from "@/app/auth/actions";
+import { access } from "@/src/lib/access";
 
 const baseItems = [
   { href: "/dashboard", label: "Mi carta", icon: CreditCard },
+  { href: "/dashboard/mi-equipo", label: "Mi equipo", icon: Shield },
   { href: "/dashboard/progreso", label: "Stats", icon: ChartNoAxesColumn },
-  { href: "/dashboard/comunidad", label: "Social", icon: Users },
   { href: "/dashboard/desafios", label: "Desafíos", icon: Target },
+  { href: "/dashboard/comunidad", label: "Social", icon: Users },
   { href: "/dashboard/tecnico", label: "Modo DT", icon: ClipboardList },
 ];
 
 export default function BottomNavigation({ role }: { role: string }) {
   const rights = access(role);
   const items = baseItems.filter(item => rights.technical || item.href !== "/dashboard/tecnico");
-  items.splice(1, 0, { href: "/dashboard/mi-equipo", label: "Mi Equipo", icon: Shield });
   if (rights.profile) items.push({ href: "/dashboard/perfil", label: "Mi perfil", icon: Pencil });
   if (rights.admin) items.push({ href: "/dashboard/admin", label: "Administración", icon: Settings });
-  const sidebarItems = items;
   const pathname = usePathname();
+  const isActive = (href: string) => href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const mobileItems = items.slice(0, 4);
+  const moreItems = items.slice(4);
+  const moreActive = moreItems.some(item => isActive(item.href));
 
   return (
     <>
@@ -32,28 +35,40 @@ export default function BottomNavigation({ role }: { role: string }) {
           <Image src="/escudo-academia.png" alt="Academia Fútbol" width={42} height={42} className="rounded-full bg-white p-0.5" />
           <span><span className="block text-xs font-black uppercase tracking-wide text-white">Academia Fútbol</span><span className="mt-1 block text-[9px] font-bold tracking-[0.2em] text-[#70e65c]">PLAYER PLATFORM</span></span>
         </Link>
-        <p className="mb-2 mt-9 px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-gray-600">Tu espacio</p>
-        <nav aria-label="Navegación principal" className="space-y-1">
-          {sidebarItems.map(({ href, label, icon: Icon }) => {
-            const active = href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+        <nav aria-label="Navegación principal" className="mt-7 space-y-1">
+          {items.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
             return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-xs transition ${active ? "bg-[#36D414]/10 font-bold text-[#83ed71]" : "font-medium text-gray-400 hover:bg-white/[0.04] hover:text-white"}`}><Icon size={17} strokeWidth={active ? 2.5 : 2}/>{label}{active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#79e967]"/>}</Link>;
           })}
         </nav>
-        <div className="mt-auto rounded-xl border border-white/[.06] bg-white/[.02] p-3"><div className="flex items-center gap-2 text-[#80e96e]"><Activity size={14}/><span className="text-[10px] font-bold">Sigue mejorando</span></div><p className="mt-1.5 text-[10px] leading-4 text-gray-500">Entrena, revisa tus stats y alcanza tu próxima categoría.</p></div>
-        <form action={signOut} className="mt-3">
-          <button type="submit" className="inline-flex h-10 w-full items-center gap-2 rounded-xl border border-white/10 px-3 text-xs font-semibold text-gray-300 transition hover:border-white/25 hover:bg-white/5 hover:text-white">
-            <LogOut size={15} /><span>Salir</span>
+        <form action={signOut} className="mt-auto border-t border-white/10 pt-4">
+          <button type="submit" className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-3 text-left text-rose-200 transition hover:border-rose-400/40 hover:bg-rose-400/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-300">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-rose-400/10"><LogOut size={18}/></span>
+            <span><span className="block text-sm font-bold">Salir</span><span className="block text-[10px] text-rose-200/70">Cerrar sesión</span></span>
           </button>
         </form>
       </aside>
-      <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-40 flex justify-center xl:hidden">
-        <div className="w-full border-t border-white/10 bg-[#0c120e]/95 px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-12px_36px_rgba(0,0,0,.42)] backdrop-blur-xl sm:px-3">
-          <div className="mx-auto grid max-w-2xl grid-flow-col auto-cols-[minmax(64px,1fr)] gap-0.5 overflow-x-auto">
-            {items.map(({ href, label, icon: Icon }) => {
-              const active = href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-              return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[9px] transition active:scale-95 sm:min-h-14 sm:text-[10px] ${active ? "bg-[#36D414]/10 text-[#75e964]" : "text-gray-500 hover:bg-white/[0.04] hover:text-white"}`}><Icon size={18} strokeWidth={active ? 2.5 : 2}/><span className={`max-w-full truncate ${active ? "font-bold" : "font-medium"}`}>{label}</span></Link>;
-            })}
-          </div>
+      <nav aria-label="Navegación móvil" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-[2rem] border border-white/10 bg-[#142019]/95 px-2 shadow-[0_6px_0_rgba(0,0,0,.25),0_12px_30px_rgba(0,0,0,.45)] backdrop-blur-xl xl:hidden">
+        <div className="grid grid-cols-5 items-center">
+          {mobileItems.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] transition focus-visible:outline-2 focus-visible:outline-[#83ed71] ${active ? "font-bold text-[#83ed71]" : "font-medium text-gray-400 hover:text-white"}`}>
+              <Icon size={22} strokeWidth={active ? 2.4 : 1.8}/><span>{label}</span>
+              {active && <span aria-hidden="true" className="absolute bottom-0 h-1 w-8 rounded-t-full bg-[#83ed71]"/>}
+            </Link>;
+          })}
+          <details key={pathname} className="group">
+            <summary className={`relative flex min-h-16 cursor-pointer list-none flex-col items-center justify-center gap-1 rounded-2xl text-[11px] [&::-webkit-details-marker]:hidden ${moreActive ? "font-bold text-[#83ed71]" : "font-medium text-gray-400"}`}>
+              <Menu size={22} strokeWidth={1.8}/> Más
+              {moreActive && <span aria-hidden="true" className="absolute bottom-0 h-1 w-8 rounded-t-full bg-[#83ed71]"/>}
+            </summary>
+            <div className="absolute right-0 bottom-full left-0 mx-auto mb-3 max-w-sm rounded-3xl border border-white/10 bg-[#142019] p-2 shadow-xl">
+              {moreItems.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${isActive(href) ? "bg-[#36D414]/10 font-bold text-[#83ed71]" : "text-gray-300 hover:bg-white/5"}`}><Icon size={19}/>{label}</Link>)}
+              <form action={signOut} className="mt-1 border-t border-white/10 pt-1">
+                <button type="submit" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-rose-300 hover:bg-rose-400/10"><LogOut size={19}/> Cerrar sesión</button>
+              </form>
+            </div>
+          </details>
         </div>
       </nav>
     </>

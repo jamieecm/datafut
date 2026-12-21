@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { MessageCircle, Share2, Users } from "lucide-react";
 
 import FeatureEmptyState from "@/src/components/dashboard/feature-empty-state";
-import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 
@@ -15,12 +14,10 @@ export default function CommunityPage() {
 }
 
 async function CommunityContent() {
-  const { profile } = await getAuthenticatedPlayer();
-  const nickname = profile.nickname?.trim() || "Jugador";
+  await getAuthenticatedPlayer();
 
   return (
     <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
-      <DashboardSubpageHeader nickname={nickname} />
       <div className="mx-auto max-w-7xl">
         <header className="mb-6">
           <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300"><Users size={14} /> Comunidad futbolera</span>

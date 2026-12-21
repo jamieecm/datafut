@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import { access } from "@/src/lib/access";
-import DashboardSubpageHeader from "@/src/components/dashboard/subpage-header";
 import Editor from "./editor";
 
 export default function Page() {
@@ -18,7 +17,6 @@ async function Administration() {
     supabase.from("teams").select("name,slug,match_venue,match_opponent").eq("id",profile.team_id).single()
   ]);
   return <main className="min-h-screen bg-[#080c09] px-4 pt-6 pb-28 text-white">
-    <DashboardSubpageHeader nickname={profile.nickname}/>
     <div className="mx-auto max-w-4xl space-y-5">
       <p className="text-xs font-bold uppercase tracking-widest text-[#8af276]">{labels[profile.role]} · {profile.nickname}</p>
       <h1 className="text-3xl font-black">Administración</h1>
