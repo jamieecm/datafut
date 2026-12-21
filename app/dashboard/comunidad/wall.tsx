@@ -1,4 +1,6 @@
 "use client";
+import { MatchFields, MatchCard, matchDefaults } from "./calls";
+import { problem } from "./model";
 
 import {
   useCallback,
@@ -8,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  MessageCircle,
   Camera,
   ChevronLeft,
   ChevronRight,
@@ -23,7 +26,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { categories, faces, type Entry, type Viewer } from "./model";
-import styles from "./wall.module.css";
+import "./vestuario.css";
 
 const api = "/dashboard/comunidad/mural";
 const labels = ["Aplausos", "Motivación", "Apoyo", "Tristeza"];
@@ -61,13 +64,13 @@ function Modal({
     <dialog
       ref={ref}
       aria-label={title}
-      className={styles.dialog}
+      className="vestuario-dialog"
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
     >
-      <header className={styles.bar}>
+      <header className="vestuario-bar">
         <h2>{title}</h2>
         <button aria-label="Cerrar" onClick={close}>
           <X />
@@ -92,7 +95,7 @@ function Gallery({ photos, title }: { photos: string[]; title: string }) {
   function frame(full: boolean) {
     return (
       <div
-        className={full ? styles.full : styles.gallery}
+        className={full ? "vestuario-full" : "vestuario-gallery"}
         onTouchStart={(e) => {
           touch.current = e.touches[0].clientX;
         }}
@@ -107,43 +110,43 @@ function Gallery({ photos, title }: { photos: string[]; title: string }) {
       >
         <button
           type="button"
-          className={styles.photo}
+          className="vestuario-photo"
           aria-label={full ? "Cambiar zoom" : "Ampliar foto"}
           onClick={() => (full ? magnify(!zoom) : expand(true))}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            className={full && zoom ? styles.zoom : ""}
+            className={full && zoom ? "vestuario-zoom" : ""}
             src={photos[index]}
             alt={title + " · Foto " + (index + 1)}
             loading="lazy"
           />
           {full && (
-            <span className={styles.magnify}>
+            <span className="vestuario-magnify">
               {zoom ? <ZoomOut /> : <ZoomIn />}
             </span>
           )}
         </button>
         {count > 1 && (
           <>
-            <span className={styles.counter}>
+            <span className="vestuario-counter">
               {index + 1}/{count}
             </span>
             <button
-              className={styles.prev}
+              className="vestuario-prev"
               aria-label="Foto anterior"
               onClick={() => change(index - 1)}
             >
               <ChevronLeft />
             </button>
             <button
-              className={styles.next}
+              className="vestuario-next"
               aria-label="Foto siguiente"
               onClick={() => change(index + 1)}
             >
               <ChevronRight />
             </button>
-            <div className={styles.dots}>
+            <div className="vestuario-dots">
               {photos.map((_, n) => (
                 <button
                   key={n}
@@ -176,7 +179,10 @@ function Gallery({ photos, title }: { photos: string[]; title: string }) {
   );
 }
 
-type Edit = Pick<Entry, "title" | "body" | "category" | "pinned" | "id"> & {
+type Edit = Pick<
+  Entry,
+  "match" | "title" | "body" | "category" | "pinned" | "id"
+> & {
   photos: string[];
 };
 const blank: Edit = {
@@ -220,6 +226,10 @@ function Composer({
   const camera = useRef<HTMLInputElement>(null);
   const patch = (changes: Partial<Edit>) =>
     update((old) => ({ ...old, ...changes }));
+  const roster = viewer.roster || [];
+  const match = data.match;
+  const issue = () =>
+    match ? problem(match) : data.title.trim() ? "" : "Escribe un título.";
   async function add(files: File[]) {
     fail("");
     if (files.length + data.photos.length > 10)
@@ -238,11 +248,16 @@ function Composer({
     }
   }
   async function submit(draft: boolean) {
-    if (!data.title.trim()) return fail("Escribe un título.");
+    if (issue()) return fail(issue());
     setBusy(true);
     fail("");
     try {
-      await save(data, draft);
+      await save(
+        match
+          ? { ...data, title: "Convocatoria vs. " + match.rival, photos: [] }
+          : data,
+        draft,
+      );
     } catch (e) {
       fail(e instanceof Error ? e.message : "Error al guardar.");
     } finally {
@@ -267,15 +282,17 @@ function Composer({
         if (!busy) close();
       }}
     >
-      <div className={styles.editor}>
-        <p className={styles.muted}>
+      <div className="vestuario-editor">
+        <p className="vestuario-muted">
           {viewer.name} · Admin · {viewer.team}
         </p>
-        {preview ? (
-          <article className={styles.card}>
+        {preview && match ? (
+          <MatchCard m={match} viewer={viewer} body={data.body} />
+        ) : preview ? (
+          <article className="vestuario-card">
             <Gallery photos={data.photos} title={data.title} />
-            <div className={styles.copy}>
-              <span className={styles.tag}>{data.category}</span>
+            <div className="vestuario-copy">
+              <span className="vestuario-tag">{data.category}</span>
               <h2>{data.title}</h2>
               <p>{data.body}</p>
             </div>
@@ -286,24 +303,50 @@ function Composer({
               Categoría
               <select
                 value={data.category}
-                onChange={(e) => patch({ category: e.target.value })}
+                disabled={!!initial.match}
+                onChange={(e) => {
+                  fail("");
+                  const category = e.target.value;
+                  patch({
+                    category,
+                    match:
+                      category === "Convocatorias"
+                        ? matchDefaults(roster)
+                        : undefined,
+                  });
+                }}
               >
                 {categories.map((c) => (
-                  <option key={c}>{c}</option>
+                  <option
+                    disabled={
+                      c === "Convocatorias" && !!initial.id && !initial.match
+                    }
+                    key={c}
+                  >
+                    {c}
+                  </option>
                 ))}
               </select>
             </label>
-            <label>
-              Título
-              <input
-                maxLength={110}
-                placeholder="¿Qué quieres anunciar?"
-                value={data.title}
-                onChange={(e) => patch({ title: e.target.value })}
+            {match ? (
+              <MatchFields
+                m={match}
+                roster={roster}
+                change={(value) => patch({ match: value })}
               />
-            </label>
+            ) : (
+              <label>
+                Título
+                <input
+                  maxLength={110}
+                  placeholder="¿Qué quieres anunciar?"
+                  value={data.title}
+                  onChange={(e) => patch({ title: e.target.value })}
+                />
+              </label>
+            )}
             <label>
-              Descripción
+              {match ? "Mensaje para el equipo" : "Descripción"}
               <textarea
                 maxLength={4000}
                 rows={4}
@@ -312,76 +355,80 @@ function Composer({
                 onChange={(e) => patch({ body: e.target.value })}
               />
             </label>
-            <div className={styles.bar}>
-              <b>Fotos ({data.photos.length}/10)</b>
-              <button onClick={() => camera.current?.click()}>
-                <Camera size={17} />
-                Cámara
-              </button>
-              <button onClick={() => picker.current?.click()}>
-                <ImagePlus size={17} />
-                Galería
-              </button>
-            </div>
-            <input
-              hidden
-              ref={picker}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => {
-                void add(Array.from(e.target.files || []));
-                e.target.value = "";
-              }}
-            />
-            <input
-              hidden
-              ref={camera}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={(e) => {
-                void add(Array.from(e.target.files || []));
-                e.target.value = "";
-              }}
-            />
-            {!!data.photos.length && (
+            {!match && (
               <>
-                <div className={styles.thumbs}>
-                  {data.photos.map((url, i) => (
-                    <div key={i}>
-                      <button
-                        aria-label="Elegir portada"
-                        style={{ backgroundImage: "url(" + url + ")" }}
-                        onClick={() => move(i, 0)}
-                      >
-                        {i === 0 && <span>Portada</span>}
-                      </button>
-                      <button
-                        aria-label="Quitar foto"
-                        onClick={() =>
-                          patch({
-                            photos: data.photos.filter((_, n) => n !== i),
-                          })
-                        }
-                      >
-                        <X size={15} />
-                      </button>
-                      {i > 0 && (
-                        <button
-                          aria-label="Mover antes"
-                          onClick={() => move(i, i - 1)}
-                        >
-                          <ChevronLeft size={16} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                <div className="vestuario-bar">
+                  <b>Fotos ({data.photos.length}/10)</b>
+                  <button onClick={() => camera.current?.click()}>
+                    <Camera size={17} />
+                    Cámara
+                  </button>
+                  <button onClick={() => picker.current?.click()}>
+                    <ImagePlus size={17} />
+                    Galería
+                  </button>
                 </div>
-                <small>Toca una foto para elegir la portada.</small>
+                <input
+                  hidden
+                  ref={picker}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => {
+                    void add(Array.from(e.target.files || []));
+                    e.target.value = "";
+                  }}
+                />
+                <input
+                  hidden
+                  ref={camera}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => {
+                    void add(Array.from(e.target.files || []));
+                    e.target.value = "";
+                  }}
+                />
+                {!!data.photos.length && (
+                  <>
+                    <div className="vestuario-thumbs">
+                      {data.photos.map((url, i) => (
+                        <div key={i}>
+                          <button
+                            aria-label="Elegir portada"
+                            style={{ backgroundImage: "url(" + url + ")" }}
+                            onClick={() => move(i, 0)}
+                          >
+                            {i === 0 && <span>Portada</span>}
+                          </button>
+                          <button
+                            aria-label="Quitar foto"
+                            onClick={() =>
+                              patch({
+                                photos: data.photos.filter((_, n) => n !== i),
+                              })
+                            }
+                          >
+                            <X size={15} />
+                          </button>
+                          {i > 0 && (
+                            <button
+                              aria-label="Mover antes"
+                              onClick={() => move(i, i - 1)}
+                            >
+                              <ChevronLeft size={16} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <small>Toca una foto para elegir la portada.</small>
+                  </>
+                )}
               </>
             )}
-            <label className={styles.check}>
+            <label className="vestuario-check">
               Fijar en el mural
               <input
                 type="checkbox"
@@ -397,11 +444,15 @@ function Composer({
             <small>Visible para todo el equipo</small>
             <button
               disabled={busy}
-              className={styles.primary}
+              className="vestuario-primary"
               onClick={() => submit(false)}
             >
               <Send size={17} />
-              {busy ? "Guardando…" : "Publicar"}
+              {busy
+                ? "Guardando…"
+                : match
+                  ? "Publicar convocatoria"
+                  : "Publicar"}
             </button>
             <button disabled={busy} onClick={() => show(false)}>
               Volver a editar
@@ -410,10 +461,10 @@ function Composer({
         ) : (
           <>
             <button
-              className={styles.primary}
+              className="vestuario-primary"
               disabled={busy}
               onClick={() => {
-                if (!data.title.trim()) return fail("Escribe un título.");
+                if (issue()) return fail(issue());
                 fail("");
                 show(true);
               }}
@@ -447,17 +498,101 @@ async function request(op?: string, key = "", input?: unknown) {
   );
   if (!r.ok)
     throw Error(
-      r.status === 403
-        ? "No tienes permisos para esta acción."
-        : r.status === 401
-          ? "Vuelve a iniciar sesión."
-          : r.status === 413
-            ? "Reduce el tamaño de las fotos."
-            : "No se pudo actualizar el mural. Inténtalo nuevamente.",
+      r.status === 400
+        ? "Revisa los datos y recarga la plantilla si ha cambiado."
+        : r.status === 403
+          ? "No tienes permisos para esta acción."
+          : r.status === 401
+            ? "Vuelve a iniciar sesión."
+            : r.status === 413
+              ? "Reduce el tamaño de las fotos."
+              : "No se pudo actualizar el mural. Inténtalo nuevamente.",
     );
   return (await r.json()) as Entry[];
 }
 
+function ShareCall({ id, busy }: { id: string; busy: boolean }) {
+  const [message, setMessage] = useState("");
+  const [pending, loading] = useState(false);
+  const [error, fail] = useState("");
+  const [notice, notify] = useState("");
+  async function prepare() {
+    loading(true);
+    fail("");
+    notify("");
+    try {
+      const response = await fetch(api, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-datafut": "vestuario",
+        },
+        body: JSON.stringify({ op: "share", key: id }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error();
+      const text = await response.json();
+      if (typeof text !== "string" || !text) throw Error();
+      setMessage(text);
+    } catch {
+      setMessage("");
+      fail("No se pudo obtener la nómina actualizada. Vuelve a intentarlo.");
+    } finally {
+      loading(false);
+    }
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(message);
+      notify("Mensaje copiado.");
+    } catch {
+      notify("Selecciona el texto y cópialo manualmente.");
+    }
+  }
+  return (
+    <>
+      <button className="df-share" onClick={prepare} disabled={busy || pending}>
+        <MessageCircle size={18} />
+        {pending ? "Actualizando nómina…" : "Compartir por WhatsApp"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+      {message && (
+        <Modal title="Compartir convocatoria" close={() => setMessage("")}>
+          <div className="vestuario-editor">
+            <small>
+              Revisa la nómina antes de elegir el chat. Los motivos de ausencia
+              son privados.
+            </small>
+            <pre className="df-share-text">{message}</pre>
+            <div className="vestuario-bar">
+              <button disabled={pending} onClick={prepare}>
+                Actualizar nómina
+              </button>
+              <button disabled={pending} onClick={copy}>
+                Copiar texto
+              </button>
+            </div>
+            {notice && <small role="status">{notice}</small>}
+            <button
+              disabled={pending}
+              className="vestuario-primary"
+              onClick={() =>
+                window.open(
+                  "https://wa.me/?text=" + encodeURIComponent(message),
+                  "_blank",
+                  "noopener,noreferrer",
+                )
+              }
+            >
+              <MessageCircle size={18} />
+              Abrir WhatsApp
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
 function Publication({
   post,
   viewer,
@@ -513,7 +648,11 @@ function Publication({
   return (
     <article
       ref={ref}
-      className={styles.card + " " + (featured ? styles.featured : "")}
+      className={
+        "vestuario-card" +
+        " " +
+        (featured && !post.match ? "vestuario-featured" : "")
+      }
     >
       {post.photos.length > 0 ? (
         <Gallery
@@ -521,12 +660,12 @@ function Publication({
           title={post.title}
           photos={post.photos}
         />
-      ) : featured ? (
-        <div className={styles.stadium} />
+      ) : featured && !post.match ? (
+        <div className="vestuario-stadium" />
       ) : null}
-      <div className={styles.copy}>
-        <div className={styles.bar}>
-          <span className={styles.tag} data-type={post.category}>
+      <div className="vestuario-copy">
+        <div className="vestuario-bar">
+          <span className="vestuario-tag" data-type={post.category}>
             {post.pinned && <Pin size={13} />}
             {draft
               ? "Borrador"
@@ -534,9 +673,9 @@ function Publication({
                 ? "Fijado · " + post.category
                 : post.category}
           </span>
-          {!seen && !draft && <small className={styles.new}>Nuevo</small>}
+          {!seen && !draft && <small className="vestuario-new">Nuevo</small>}
           {admin && (
-            <details className={styles.menu}>
+            <details className="vestuario-menu">
               <summary aria-label="Opciones de publicación">
                 <MoreHorizontal size={20} />
               </summary>
@@ -551,31 +690,59 @@ function Publication({
                     {post.pinned ? "Desfijar" : "Fijar en el mural"}
                   </button>
                 )}
+                {post.attendance && !draft && (
+                  <button
+                    disabled={busy}
+                    onClick={() => act("close", !post.attendance?.closed)}
+                  >
+                    {post.attendance.closed
+                      ? "Reabrir convocatoria"
+                      : "Cerrar convocatoria"}
+                  </button>
+                )}
                 <button onClick={() => remove(true)}>Eliminar</button>
               </div>
             </details>
           )}
         </div>
-        <h2>{post.title}</h2>
-        <p className={styles.muted}>
-          {post.author} · Admin · {date(post.created)}
-        </p>
-        <p>
-          {expanded ? post.body : post.body.slice(0, 190)}
-          {!expanded && post.body.length > 190 ? "…" : ""}
-        </p>
-        {post.body.length > 190 && (
-          <button className={styles.link} onClick={() => expand(!expanded)}>
-            {expanded ? "Ver menos" : "Leer más →"}
-          </button>
-        )}
-        {draft ? (
-          <button className={styles.link} onClick={edit}>
-            Continuar borrador →
-          </button>
+        {post.match ? (
+          <MatchCard
+            m={post.match}
+            viewer={viewer}
+            body={post.body}
+            attendance={draft ? undefined : post.attendance}
+            act={draft ? undefined : act}
+            busy={busy}
+          />
         ) : (
           <>
-            <div className={styles.foot}>
+            <h2>{post.title}</h2>
+            <p className="vestuario-muted">
+              {post.author} · Admin · {date(post.created)}
+            </p>
+            <p>
+              {expanded ? post.body : post.body.slice(0, 190)}
+              {!expanded && post.body.length > 190 ? "…" : ""}
+            </p>
+            {post.body.length > 190 && (
+              <button
+                className="vestuario-link"
+                onClick={() => expand(!expanded)}
+              >
+                {expanded ? "Ver menos" : "Leer más →"}
+              </button>
+            )}
+          </>
+        )}{" "}
+        {draft ? (
+          <button className="vestuario-link" onClick={edit}>
+            Continuar borrador →
+          </button>
+        ) : post.match ? (
+          admin && <ShareCall id={id} busy={busy} />
+        ) : (
+          <>
+            <div className="vestuario-foot">
               <b>{player ? "Reacciona" : "Reacciones"}</b>
               {admin && (
                 <span title="Lectores únicos">
@@ -584,7 +751,7 @@ function Publication({
                 </span>
               )}
             </div>
-            <div className={styles.faces}>
+            <div className="vestuario-faces">
               {faces.map((f, i) =>
                 player ? (
                   <button
@@ -610,8 +777,14 @@ function Publication({
       </div>
       {removing && (
         <Modal close={() => remove(false)} title="¿Eliminar publicación?">
-          <div className={styles.editor}>
-            <p>Se eliminarán «{post.title}», sus fotos y las reacciones.</p>
+          <div className="vestuario-editor">
+            <p>
+              Se eliminará «{post.title}» junto con{" "}
+              {post.match
+                ? "la nómina y las respuestas"
+                : "sus fotos y reacciones"}
+              .
+            </p>
             <button disabled={busy} onClick={() => act("delete")}>
               Eliminar definitivamente
             </button>
@@ -675,15 +848,15 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
     />
   );
   return (
-    <main className={styles.wall}>
-      <div className={styles.wrap}>
-        <header className={styles.head}>
+    <main className="vestuario-wall">
+      <div className="vestuario-wrap">
+        <header className="vestuario-head">
           <div>
             <h1>Vestuario</h1>
             <p>Toda la actualidad de {viewer.team}</p>
           </div>
           {admin && (
-            <button className={styles.primary} onClick={() => edit(blank)}>
+            <button className="vestuario-primary" onClick={() => edit(blank)}>
               <Plus size={19} />
               Nueva publicación
             </button>
@@ -691,7 +864,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
         </header>
         {error && <p role="alert">{error}</p>}
         {lead && render(lead)}
-        <nav className={styles.filters} aria-label="Filtrar publicaciones">
+        <nav className="vestuario-filters" aria-label="Filtrar publicaciones">
           {(admin ? [...filters, "Borradores"] : filters).map((f) => (
             <button
               key={f}
@@ -704,7 +877,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
         </nav>
         {!entries && !error && <p role="status">Cargando publicaciones…</p>}
         {entries && !filtered.length && (
-          <section className={styles.empty}>
+          <section className="vestuario-empty">
             <Shirt size={34} />
             <h2>
               {filter === "Todo"
@@ -722,7 +895,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
             )}
           </section>
         )}
-        <div className={styles.grid}>
+        <div className="vestuario-grid">
           {filtered.filter((p) => p !== lead).map(render)}
         </div>
       </div>

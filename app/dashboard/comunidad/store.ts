@@ -1,6 +1,8 @@
+import { choices } from "./model";
+import { fixtures, schema } from "./fixtures";
 // The project uses Node 20 typings. SQLite is provided by the local Node 24 runtime.
 type Row = Record<string, string | number | Uint8Array>;
-interface DatabaseSync {
+export interface DatabaseSync {
   close(): void;
   exec(sql: string): void;
   prepare(sql: string): {
@@ -15,7 +17,13 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { faces, validateEntry, type Entry } from "./model";
 
-export type Actor = { id: string; role: string; team: string; name: string };
+export type Actor = {
+  roster?: import("./model").Member[];
+  id: string;
+  role: string;
+  team: string;
+  name: string;
+};
 export const photoPrefix = "/dashboard/comunidad/mural?foto=";
 
 export function openWall() {
@@ -48,10 +56,12 @@ export function initialize(db: DatabaseSync) {
  post TEXT REFERENCES posts ON DELETE CASCADE, member TEXT, face TEXT, PRIMARY KEY(post,member));
  CREATE TABLE IF NOT EXISTS reads(
  post TEXT REFERENCES posts ON DELETE CASCADE, member TEXT, PRIMARY KEY(post,member));`);
+  db.exec(schema);
 }
 
 export function wall(db: DatabaseSync, actor: Actor) {
   const { id, team, role } = actor;
+  const calls = fixtures(db, actor);
   const admin = role === "admin";
   const visible = "team=? AND (draft=0 OR ?=1)";
   const args = [team, Number(admin)] as const;
@@ -66,6 +76,11 @@ export function wall(db: DatabaseSync, actor: Actor) {
     if (op === "seen" && current && !current.draft) {
       db.prepare("INSERT OR IGNORE INTO reads VALUES (?,?)").run(key, id);
       return;
+    }
+    if (current && !current.draft) {
+      if (op === "attendance") return calls.respond(key, input);
+      if (op === "close") return calls.close(key, input);
+      if (op === "react" && calls.get(key)) throw Error("forbidden");
     }
     if (op === "react" && current && !current.draft && role === "player") {
       if (input === "")
@@ -93,6 +108,12 @@ export function wall(db: DatabaseSync, actor: Actor) {
     }
     if (op !== "save") throw Error("invalid");
     const data = validateEntry(input);
+    if (
+      (data.category === "Convocatorias") !== !!data.match ||
+      (data.match && data.photos.length) ||
+      (current && !!calls.get(key) !== !!data.match)
+    )
+      throw Error("invalid");
     const post = key || randomUUID();
     const pin = Number(data.pinned && !data.draft);
     if (pin) db.prepare("UPDATE posts SET pinned=0 WHERE team=?").run(team);
@@ -114,6 +135,7 @@ export function wall(db: DatabaseSync, actor: Actor) {
       pin,
       Number(data.draft),
     );
+    if (data.match) calls.save(post, data.match);
     if (data.draft) db.prepare("DELETE FROM reads WHERE post=?").run(post);
     db.prepare("UPDATE images SET ordinal=-1 WHERE post=?").run(post);
     data.photos.forEach((url, n) => {
@@ -145,6 +167,45 @@ export function wall(db: DatabaseSync, actor: Actor) {
     db.prepare("DELETE FROM images WHERE post=? AND ordinal=-1").run(post);
   }
   return {
+    share(key: string) {
+      if (!admin) throw Error("forbidden");
+      const post = find(key);
+      if (!post || post.draft) throw Error("missing");
+      const { match, attendance } = calls.details(key);
+      if (!match || !attendance) throw Error("missing");
+      const date = new Date(match.day + "T12:00:00Z").toLocaleDateString(
+        "es-CL",
+        { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" },
+      );
+      const groups: string[][] = [[], [], []];
+      for (const { name, status } of attendance.players) {
+        const group = status === choices[0] ? 0 : status === choices[1] ? 1 : 2;
+        groups[group].push(name.replace(/\s+/g, " ").trim());
+      }
+      const sections = ["Nómina · Confirmados", "Ausentes", "Pendientes"].map(
+        (label, i) => {
+          const names = groups[i];
+          return [
+            label + " (" + names.length + "):",
+            ...(names.length
+              ? names.map((name, index) => index + 1 + ". " + name)
+              : ["Sin jugadores"]),
+          ].join("\n");
+        },
+      );
+      const header = [
+        "Rival: " + match.rival,
+        date[0].toUpperCase() + date.slice(1),
+        "Hora partido: " + match.start,
+        "Hora citación: " + match.meet,
+        "Cancha: " + match.pitch,
+        post.body,
+        attendance.closed ? "Convocatoria cerrada" : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      return [header, ...sections].join("\n\n");
+    },
     unread() {
       return db
         .prepare(
@@ -173,6 +234,7 @@ export function wall(db: DatabaseSync, actor: Actor) {
             .prepare("SELECT face,member FROM reactions WHERE post=?")
             .all(p.id);
           return {
+            ...calls.details(String(p.id)),
             id: String(p.id),
             title: String(p.title),
             body: String(p.body),

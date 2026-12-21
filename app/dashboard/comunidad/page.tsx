@@ -1,3 +1,4 @@
+import { roster } from "./roster";
 import { Suspense } from "react";
 import Link from "next/link";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
@@ -32,6 +33,10 @@ async function Content() {
     <Wall
       key={user.id + profile.team_id}
       viewer={{
+        roster:
+          profile.role === "admin"
+            ? await roster(supabase, profile.team_id)
+            : [],
         id: user.id,
         name: profile.nickname,
         role: profile.role,

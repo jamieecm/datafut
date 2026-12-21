@@ -1,63 +1,63 @@
-.wall {
+.vestuario-wall {
   min-height: 100vh;
   background: #080c09;
   color: #f5f7f5;
   padding: 32px 24px 110px;
 }
-.wrap {
+.vestuario-wrap {
   max-width: 1152px;
   margin: auto;
 }
-.head,
-.bar,
-.foot,
-.faces,
-.filters,
-.dialog button,
-.primary,
-.tag,
-.foot span,
-.check {
+.vestuario-head,
+.vestuario-bar,
+.vestuario-foot,
+.vestuario-faces,
+.vestuario-filters,
+.vestuario-dialog button,
+.vestuario-primary,
+.vestuario-tag,
+.vestuario-foot span,
+.vestuario-check {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.head,
-.bar,
-.foot,
-.check {
+.vestuario-head,
+.vestuario-bar,
+.vestuario-foot,
+.vestuario-check {
   justify-content: space-between;
 }
-.head {
+.vestuario-head {
   margin-bottom: 24px;
   flex-wrap: wrap;
 }
-.head h1 {
+.vestuario-head h1 {
   font-size: clamp(32px, 4vw, 46px);
   letter-spacing: -0.045em;
   font-weight: 900;
   line-height: 1.2;
 }
-.head p,
-.empty p,
-.muted {
+.vestuario-head p,
+.vestuario-empty p,
+.vestuario-muted {
   color: #adb5ae;
   font-size: 14px;
   margin-top: 6px;
 }
-.wall button,
-.dialog button,
-.menu summary {
+.vestuario-wall button,
+.vestuario-dialog button,
+.vestuario-menu summary {
   cursor: pointer;
 }
-.wall button:disabled,
-.dialog button:disabled {
+.vestuario-wall button:disabled,
+.vestuario-dialog button:disabled {
   opacity: 0.55;
   cursor: wait;
 }
-.primary,
-.filters button,
-.dialog button {
+.vestuario-primary,
+.vestuario-filters button,
+.vestuario-dialog button {
   padding: 11px 16px;
   border: 1px solid #ffffff26;
   font-size: 14px;
@@ -65,46 +65,46 @@
   border-radius: 12px;
   justify-content: center;
 }
-.wall .primary,
-.filters button[aria-pressed="true"] {
+.vestuario-wall .vestuario-primary,
+.vestuario-filters button[aria-pressed="true"] {
   background: #8af276;
   color: #081405;
   border-color: transparent;
 }
-.wall .primary:hover {
+.vestuario-wall .vestuario-primary:hover {
   background: #a3ff92;
 }
-.filters {
+.vestuario-filters {
   overflow-x: auto;
   padding: 4px 0;
   margin: 18px 0;
   scrollbar-width: thin;
 }
-.filters button {
+.vestuario-filters button {
   white-space: nowrap;
   background: #ffffff07;
 }
-.grid {
+.vestuario-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   align-items: start;
 }
-.card,
-.empty {
+.vestuario-card,
+.vestuario-empty {
   background: #101612;
   border: 1px solid #ffffff1f;
   border-radius: 20px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.empty,
-.stadium {
+.vestuario-empty,
+.vestuario-stadium {
   background:
     linear-gradient(90deg, #071008f7, #08130c85),
     url("/fondo-estadio.webp") center/cover;
 }
-.empty {
+.vestuario-empty {
   padding: clamp(24px, 5vw, 65px);
   min-height: 250px;
   display: flex;
@@ -112,38 +112,38 @@
   justify-content: center;
   align-items: start;
 }
-.empty svg,
-.link,
-.new {
+.vestuario-empty svg,
+.vestuario-link,
+.vestuario-new {
   color: #8af276;
 }
-.empty h2,
-.card h2,
-.dialog h2 {
+.vestuario-empty h2,
+.vestuario-card h2,
+.vestuario-dialog h2 {
   font-size: clamp(21px, 2.1vw, 28px);
   font-weight: 850;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
-.empty h2 {
+.vestuario-empty h2 {
   margin-top: 18px;
 }
-.copy {
+.vestuario-copy {
   padding: 20px;
 }
-.copy p {
+.vestuario-copy p {
   white-space: pre-line;
   font-size: 15px;
   line-height: 1.5;
   margin-top: 10px;
 }
-.copy .muted {
+.vestuario-copy .vestuario-muted {
   font-size: 12px;
 }
-.copy h2 {
+.vestuario-copy h2 {
   margin-top: 12px;
 }
-.tag {
+.vestuario-tag {
   background: #8af276;
   color: #071208;
   font-size: 11px;
@@ -153,32 +153,32 @@
   text-transform: uppercase;
   padding: 4px 8px;
 }
-.tag[data-type="Avisos"] {
+.vestuario-tag[data-type="Avisos"] {
   background: #ffcb65;
 }
-.tag[data-type="Convocatorias"] {
+.vestuario-tag[data-type="Convocatorias"] {
   background: #95cfff;
 }
-.new {
+.vestuario-new {
   font-size: 11px;
   text-transform: uppercase;
   font-weight: bold;
   margin-right: auto;
 }
-.link {
+.vestuario-link {
   font-size: 14px;
   font-weight: bold;
   margin-top: 12px;
 }
-.menu {
+.vestuario-menu {
   position: relative;
   margin-left: auto;
 }
-.menu summary {
+.vestuario-menu summary {
   list-style: none;
   padding: 6px;
 }
-.menu div {
+.vestuario-menu div {
   position: absolute;
   right: 0;
   top: 100%;
@@ -190,7 +190,7 @@
   box-shadow: 0 8px 40px #0009;
   padding: 5px;
 }
-.menu button {
+.vestuario-menu button {
   display: block;
   width: 100%;
   text-align: left;
@@ -198,30 +198,30 @@
   padding: 9px;
   border-radius: 8px;
 }
-.menu button:last-child,
-[role="alert"].muted,
-.wall [role="alert"] {
+.vestuario-menu button:last-child,
+[role="alert"].vestuario-muted,
+.vestuario-wall [role="alert"] {
   color: #ffaba1;
 }
-.menu button:hover,
-.filters button:hover {
+.vestuario-menu button:hover,
+.vestuario-filters button:hover {
   background-color: #ffffff14;
 }
-.foot {
+.vestuario-foot {
   margin-top: 16px;
   border-top: 1px solid #ffffff1c;
   padding-top: 14px;
   font-size: 13px;
 }
-.foot span {
+.vestuario-foot span {
   color: #abb3ad;
   gap: 4px;
 }
-.faces {
+.vestuario-faces {
   margin-top: 10px;
   gap: 8px;
 }
-.faces > * {
+.vestuario-faces > * {
   flex: 1;
   text-align: center;
   font-size: 15px;
@@ -230,35 +230,35 @@
   background: #ffffff05;
   border: 1px solid #ffffff14;
 }
-.faces button[aria-pressed="true"] {
+.vestuario-faces button[aria-pressed="true"] {
   background: #8af27620;
   color: #afff9d;
   border-color: #8af276;
 }
-.featured {
+.vestuario-featured {
   display: grid;
   grid-template-columns: 44% 56%;
   background: linear-gradient(125deg, #14261a, #090f0a);
 }
-.featured > .copy {
+.vestuario-featured > .vestuario-copy {
   grid-column: 1;
   grid-row: 1;
   align-self: center;
   padding: clamp(20px, 3vw, 36px);
 }
-.featured h2 {
+.vestuario-featured h2 {
   font-size: clamp(26px, 3vw, 40px);
 }
-.featured > .gallery,
-.stadium {
+.vestuario-featured > .vestuario-gallery,
+.vestuario-stadium {
   grid-column: 2;
   grid-row: 1;
   aspect-ratio: auto;
   min-height: 340px;
   border-radius: 0 19px 19px 0;
 }
-.gallery,
-.full {
+.vestuario-gallery,
+.vestuario-full {
   aspect-ratio: 16/9;
   position: relative;
   overflow: hidden;
@@ -266,12 +266,12 @@
   touch-action: pan-y pinch-zoom;
   background: #050805;
 }
-.full {
+.vestuario-full {
   height: 74dvh;
   aspect-ratio: auto;
   border-radius: 0;
 }
-.wall .photo {
+.vestuario-wall .vestuario-photo {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -282,24 +282,24 @@
   overflow: auto;
   cursor: zoom-in;
 }
-.photo img {
+.vestuario-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.full img {
+.vestuario-full img {
   object-fit: contain;
 }
-.full .zoom {
+.vestuario-full .vestuario-zoom {
   width: 200%;
   height: 200%;
   max-width: none;
   cursor: zoom-out;
 }
-.wall .prev,
-.wall .next,
-.counter,
-.magnify {
+.vestuario-wall .vestuario-prev,
+.vestuario-wall .vestuario-next,
+.vestuario-counter,
+.vestuario-magnify {
   position: absolute;
   background: #000a;
   border-radius: 30px;
@@ -308,26 +308,26 @@
   line-height: 1;
   border: 0;
 }
-.wall .prev,
-.wall .next {
+.vestuario-wall .vestuario-prev,
+.vestuario-wall .vestuario-next {
   top: 50%;
   transform: translateY(-50%);
 }
-.prev,
-.magnify {
+.vestuario-prev,
+.vestuario-magnify {
   left: 12px;
 }
-.next,
-.counter {
+.vestuario-next,
+.vestuario-counter {
   right: 12px;
 }
-.counter,
-.magnify {
+.vestuario-counter,
+.vestuario-magnify {
   top: 12px;
   font-size: 13px;
   padding: 7px 10px;
 }
-.dots {
+.vestuario-dots {
   position: absolute;
   bottom: 10px;
   left: 50%;
@@ -337,11 +337,11 @@
   border-radius: 24px;
   padding: 3px;
 }
-.wall .dots button {
+.vestuario-wall .vestuario-dots button {
   padding: 6px;
   border: 0;
 }
-.dots button:after {
+.vestuario-dots button:after {
   content: "";
   display: block;
   width: 8px;
@@ -349,10 +349,10 @@
   background: #fffa;
   border-radius: 50%;
 }
-.dots button[aria-pressed="true"]:after {
+.vestuario-dots button[aria-pressed="true"]:after {
   background: #8af276;
 }
-.dialog {
+.vestuario-dialog {
   margin: auto;
   color: white;
   background: #0d140f;
@@ -362,14 +362,14 @@
   max-height: 92dvh;
   overscroll-behavior: contain;
 }
-.dialog:has(.full) {
+.vestuario-dialog:has(.vestuario-full) {
   width: min(96vw, 1050px);
 }
-.dialog::backdrop {
+.vestuario-dialog::backdrop {
   background: #000b;
   backdrop-filter: blur(5px);
 }
-.dialog > header {
+.vestuario-dialog > header {
   position: sticky;
   top: 0;
   background: #0d140f;
@@ -377,28 +377,28 @@
   z-index: 6;
   border-bottom: 1px solid #ffffff18;
 }
-.dialog > header h2 {
+.vestuario-dialog > header h2 {
   font-size: 21px;
   overflow-wrap: anywhere;
 }
-.dialog > header button {
+.vestuario-dialog > header button {
   border: 0;
   padding: 6px;
 }
-.editor,
-.editor fieldset {
+.vestuario-editor,
+.vestuario-editor fieldset {
   display: grid;
   gap: 16px;
   min-width: 0;
 }
-.editor {
+.vestuario-editor {
   padding: 20px;
 }
-.editor label {
+.vestuario-editor label {
   font-size: 14px;
   font-weight: 650;
 }
-.editor label:not(.check) > * {
+.vestuario-editor label:not(.vestuario-check) > * {
   display: block;
   background: #141e17;
   border: 1px solid #ffffff26;
@@ -409,32 +409,32 @@
   margin-top: 6px;
   font-weight: 400;
 }
-.editor .bar {
+.vestuario-editor .vestuario-bar {
   flex-wrap: wrap;
   font-size: 14px;
 }
-.editor .bar button {
+.vestuario-editor .vestuario-bar button {
   font-size: 13px;
   padding: 8px;
 }
-.editor small {
+.vestuario-editor small {
   color: #bbc4bb;
 }
-.check input {
+.vestuario-check input {
   accent-color: #8af276;
   width: 21px;
   height: 21px;
 }
-.thumbs {
+.vestuario-thumbs {
   display: flex;
   gap: 9px;
   overflow-x: auto;
 }
-.thumbs div {
+.vestuario-thumbs div {
   position: relative;
   flex: 0 0 105px;
 }
-.thumbs button:first-child {
+.vestuario-thumbs button:first-child {
   width: 100%;
   height: 102px;
   background-size: cover;
@@ -442,17 +442,17 @@
   align-items: end;
   padding: 4px;
 }
-.thumbs div:first-child button {
+.vestuario-thumbs div:first-child button {
   border-color: #8af276;
 }
-.thumbs span {
+.vestuario-thumbs span {
   background: #8af276;
   color: black;
   border-radius: 5px;
   padding: 3px 5px;
   font-size: 11px;
 }
-.thumbs button:not(:first-child) {
+.vestuario-thumbs button:not(:first-child) {
   position: absolute;
   right: 4px;
   top: 4px;
@@ -460,44 +460,44 @@
   border-radius: 50%;
   padding: 5px;
 }
-.thumbs button:nth-child(3) {
+.vestuario-thumbs button:nth-child(3) {
   left: 4px;
   right: auto;
 }
 @media (max-width: 760px) {
-  .wall {
+  .vestuario-wall {
     padding: 20px 15px 110px;
   }
-  .grid {
+  .vestuario-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .featured {
+  .vestuario-featured {
     display: block;
   }
-  .featured > .gallery,
-  .stadium,
-  .gallery {
+  .vestuario-featured > .vestuario-gallery,
+  .vestuario-stadium,
+  .vestuario-gallery {
     aspect-ratio: 4/3;
     min-height: 0;
     border-radius: 19px 19px 0 0;
   }
-  .copy,
-  .featured > .copy {
+  .vestuario-copy,
+  .vestuario-featured > .vestuario-copy {
     padding: 16px;
   }
-  .head p {
+  .vestuario-head p {
     font-size: 13px;
   }
-  .filters button {
+  .vestuario-filters button {
     padding: 9px 12px;
   }
-  .dialog {
+  .vestuario-dialog {
     max-height: 96dvh;
   }
-  .editor {
+  .vestuario-editor {
     padding: 15px;
   }
-  .editor label:not(.check) > * {
+  .vestuario-editor label:not(.vestuario-check) > * {
     font-size: 16px;
   }
 }

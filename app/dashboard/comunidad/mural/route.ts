@@ -1,3 +1,4 @@
+import { roster } from "../roster";
 import { createClient } from "@/src/lib/supabase/server";
 import { openWall, wall } from "../store";
 
@@ -36,11 +37,17 @@ async function handle(request: Request) {
   const db = openWall();
   try {
     const store = wall(db, {
+      roster:
+        p.role === "admin" && body?.op === "save" && body?.input?.match
+          ? await roster(supabase, p.team_id)
+          : [],
       id: user.id,
       name: p.nickname,
       team: p.team_id,
       role: p.role,
     });
+    if (write && body.op === "share")
+      return Response.json(store.share(body.key), { headers });
     if (write) store.mutate(body.op, body.key, body.input);
     const photo = url.searchParams.get("foto");
     if (photo) {
