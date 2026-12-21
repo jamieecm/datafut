@@ -57,7 +57,7 @@ async function DashboardContent() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)] xl:gap-7">
           <aside className="mx-auto w-full max-w-[350px] space-y-4 lg:mx-0">
-            <PlayerCard nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
+            <PlayerCard identity={user.id} nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
             
           </aside>
 

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
+import DashboardMotion from "@/src/components/dashboard/dashboard-motion";
 import BottomNavigation from "@/src/components/dashboard/bottom-navigation";
 
 export default function DashboardLayout({
@@ -9,7 +10,7 @@ export default function DashboardLayout({
 }>) {
   return (
     <>
-      <div className="min-h-screen xl:pl-60">{children}</div>
+      <div className="min-h-screen xl:pl-60"><DashboardMotion>{children}</DashboardMotion></div>
       <Suspense fallback={null}><Navigation /></Suspense>
     </>
   );

@@ -126,7 +126,7 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     </div>}
     {tab===1 && <div className="grid items-start gap-5 md:grid-cols-[minmax(260px,330px)_1fr]">
       <div className="mx-auto w-full max-w-[330px]" aria-live="polite">
-        {chosen.p && card ? <PlayerCard nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
+        {chosen.p && card ? <PlayerCard identity={chosen.id===14 ? account : undefined} nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
           stats={{...card.attributes,overall:card.overall}} rarity={card.rarity}/> : <p>No se pudo cargar tu carta. Vuelve a intentarlo.</p>}
         <p className="mt-3 text-center text-sm">{chosen.scores[0]} goles · {chosen.scores[1]} asistencias · {chosen.scores[2]} MVP</p>
       </div>

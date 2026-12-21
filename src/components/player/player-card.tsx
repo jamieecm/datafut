@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Crown, Sparkles, Star } from "lucide-react";
 
 import { getPlayerPositionName, type PlayerPosition, type PlayerRarity } from "@/src/lib/player/rating";
+import CardPresentation from "./card-presentation";
 import PlayerCardArt, { type CardColors } from "./player-card-art";
 import type { CSSProperties } from "react";
 
@@ -24,6 +25,7 @@ type PlayerCardProps = {
   avatarUrl: string;
   stats: PlayerStats;
   rarity?: CardRarity;
+  identity?: string;
 };
 
 const styles: Record<CardRarity, CardColors & { label: string; subtitle: string; glow: string }> = {
@@ -45,7 +47,7 @@ const styles: Record<CardRarity, CardColors & { label: string; subtitle: string;
   },
 };
 
-export default function PlayerCard({ nickname, position, avatarUrl, stats, rarity = "BRONZE" }: PlayerCardProps) {
+export default function PlayerCard({ nickname, position, avatarUrl, stats, rarity = "BRONZE", identity }: PlayerCardProps) {
   const style = styles[rarity];
   const TierIcon = rarity === "MVP" ? Crown : rarity === "GOLD" ? Sparkles : Star;
   const attributes = [
@@ -80,6 +82,7 @@ export default function PlayerCard({ nickname, position, avatarUrl, stats, rarit
   };
 
   return (
+    <CardPresentation identity={identity}>
     <article style={layout.card}>
       <PlayerCardArt colors={style}/>
       <div style={layout.content}>
@@ -119,5 +122,6 @@ export default function PlayerCard({ nickname, position, avatarUrl, stats, rarit
           letterSpacing: ".16em", color: style.light }}>ACADEMIA FUTBOL</p>
       </div>
     </article>
+    </CardPresentation>
   );
 }
