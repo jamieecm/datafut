@@ -1,0 +1,237 @@
+.df-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.df-times input,
+.vestuario-editor label {
+  min-width: 0;
+}
+.df-call {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 14px;
+}
+.df-fixture,
+.df-list,
+.df-reason {
+  padding: 14px;
+  background: #121c16;
+  border: 1px solid #28372d;
+  border-radius: 17px;
+}
+.df-fixture {
+  background: linear-gradient(125deg, #183723, #101a14 65%);
+  margin-bottom: 16px;
+}
+.df-between,
+.df-day,
+.df-note,
+.df-list summary,
+.df-options,
+.df-duel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.df-between,
+.df-duel {
+  justify-content: space-between;
+}
+.df-call small {
+  display: block;
+  color: #acbcb1;
+  font-size: 12px;
+  font-weight: 400;
+}
+.df-fixture strong {
+  font-size: 12px;
+  color: #9af388;
+  background: #213f28;
+  padding: 6px 9px;
+  border-radius: 18px;
+}
+.df-duel {
+  text-align: center;
+  padding: 18px 0 12px;
+}
+.df-duel b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+.df-duel img {
+  border-radius: 50%;
+  background: white;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.df-duel svg {
+  height: 52px;
+}
+.df-day {
+  justify-content: center;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.df-kick {
+  border-top: 1px solid #ffffff18;
+  font-size: 17px;
+  padding: 12px 0;
+}
+.df-kick b {
+  gap: 2px;
+  text-transform: none;
+}
+.df-kick b:first-child,
+.df-response,
+.df-list details:nth-of-type(1) summary,
+.df-options button:first-child {
+  color: #87ed77;
+}
+.df-note {
+  color: #ffda89;
+  background: #ffca5710;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.df-note svg {
+  flex: none;
+}
+.df-options {
+  margin: 12px 0;
+  gap: 6px;
+}
+.df-options button {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+  font-size: 12px;
+  border: 1px solid #304037;
+  background: #121b16;
+  border-radius: 12px;
+  padding: 12px 1px;
+  min-width: 0;
+}
+.df-options button:nth-child(2),
+.df-list details:nth-of-type(2) summary {
+  color: #ff9995;
+}
+.df-options button:last-child,
+.df-list details:nth-of-type(3) summary {
+  color: #f5ca73;
+}
+.df-options button[aria-pressed="true"] {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 12%, #121b16);
+}
+.df-response {
+  text-align: center;
+  font-size: 12px;
+}
+.df-list,
+.df-reason {
+  margin-top: 14px;
+}
+.df-list summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 11px 0;
+  list-style: none;
+}
+.df-list summary b {
+  margin-left: auto;
+}
+.df-list summary::-webkit-details-marker {
+  display: none;
+}
+.df-list details[open] summary svg {
+  transform: rotate(180deg);
+}
+.df-list details + details {
+  border-top: 1px solid #273429;
+}
+.df-list details .df-between,
+.df-list label {
+  padding: 7px 0;
+}
+.df-list select,
+.df-reason input {
+  background: #0c140e;
+  border: 1px solid #304037;
+  border-radius: 9px;
+  padding: 8px;
+  font-size: 13px;
+  color: white;
+}
+.df-reason input {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.df-reason .df-between {
+  margin-top: 12px;
+}
+.df-progress {
+  height: 5px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 5px;
+  margin: 12px 0 4px;
+}
+.df-progress i {
+  background: #85eb72;
+}
+.df-progress i:nth-child(2) {
+  background: #fc8986;
+}
+.df-progress i:last-child {
+  background: #ffcd72;
+}
+.vestuario-card:has(.df-call) {
+  max-width: 660px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.df-share {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: #183923;
+  color: #93f7a7;
+  border: 1px solid #34774a;
+  font-weight: 700;
+  width: 100%;
+  padding: 12px;
+  font-size: 14px;
+}
+.df-share-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #0b120e;
+  padding: 14px;
+  border-radius: 12px;
+  max-height: 42dvh;
+  overflow: auto;
+  user-select: text;
+  min-width: 0;
+}
