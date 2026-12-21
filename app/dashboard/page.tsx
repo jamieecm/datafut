@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ChartNoAxesColumn, ClipboardList, Goal, Sparkles, Target, Trophy, Users } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, ClipboardList, Goal, Sparkles, Target, Trophy, Shirt } from "lucide-react";
 
 import PlayerCard, { type PlayerStats } from "@/src/components/player/player-card";
 import { calculatePlayerRating, isPlayerPosition, type PlayerAttributes } from "@/src/lib/player/rating";
@@ -16,7 +16,7 @@ const shortcuts = [
   { href: "/dashboard/progreso", title: "Mi progreso", description: "Revisa atributos y evolución", icon: ChartNoAxesColumn, color: "text-sky-300", tint: "bg-sky-400/10" },
   { href: "/dashboard/desafios", title: "Entrenar", description: "Completa retos de la semana", icon: Target, color: "text-[#8af276]", tint: "bg-[#36d414]/10" },
   { href: "/dashboard/tecnico", title: "Modo Técnico", description: "Prepara esquemas y partidos", icon: ClipboardList, color: "text-violet-300", tint: "bg-violet-400/10" },
-  { href: "/dashboard/comunidad", title: "Vestuario", description: "Conecta con la comunidad", icon: Users, color: "text-amber-200", tint: "bg-amber-300/10" },
+  { href: "/dashboard/comunidad", title: "Vestuario", description: "Novedades de tu equipo", icon: Shirt, color: "text-amber-200", tint: "bg-amber-300/10" },
   { href: "/dashboard/mi-equipo", title: "Mi Equipo", description: "Consulta el resumen de tu equipo", icon: Trophy, color: "text-rose-300", tint: "bg-rose-400/10" },
 ];
 
