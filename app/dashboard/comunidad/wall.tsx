@@ -226,7 +226,7 @@ function Composer({
   const camera = useRef<HTMLInputElement>(null);
   const patch = (changes: Partial<Edit>) =>
     update((old) => ({ ...old, ...changes }));
-  const roster = viewer.roster || [];
+  const roster = initial.match?.demoRoster ?? viewer.roster ?? [];
   const match = data.match;
   const issue = () =>
     match ? problem(match) : data.title.trim() ? "" : "Escribe un título.";
@@ -673,7 +673,11 @@ function Publication({
                 ? "Fijado · " + post.category
                 : post.category}
           </span>
-          {!seen && !draft && <small className="vestuario-new">Nuevo</small>}
+          {post.match?.demoRoster ? (
+            <small className="vestuario-new">Ejemplo local</small>
+          ) : (
+            !seen && !draft && <small className="vestuario-new">Nuevo</small>
+          )}
           {admin && (
             <details className="vestuario-menu">
               <summary aria-label="Opciones de publicación">

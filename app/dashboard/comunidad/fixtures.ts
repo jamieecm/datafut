@@ -29,12 +29,21 @@ export function fixtures(db: DatabaseSync, actor: Actor) {
         reason: admin || actor.role === "coach" ? String(r.reason) : undefined,
       }));
     return {
-      match: { ...JSON.parse(String(row.info)), ids: players.map((p) => p.id) },
+      match: {
+        ...JSON.parse(String(row.info)),
+        ...(!admin ? { demoRoster: undefined } : {}),
+        ids: players.map((p) => p.id),
+      },
       attendance: { closed: !!row.closed, players },
     };
   }
   function save(post: string, m: Match) {
-    const roster = actor.roster || [];
+    // Only a locally seeded fixture can supply its own roster. Never trust client IDs.
+    const existing = get(post);
+    const demoRoster: Member[] | undefined = existing
+      ? JSON.parse(String(existing.info)).demoRoster
+      : undefined;
+    const roster = demoRoster ?? actor.roster ?? [];
     if (
       !admin ||
       problem(m) ||
@@ -44,7 +53,7 @@ export function fixtures(db: DatabaseSync, actor: Actor) {
     const { rival, day, meet, start, pitch } = m;
     db.prepare(
       "INSERT INTO fixtures(post,info) VALUES(?,?) ON CONFLICT(post) DO UPDATE SET info=excluded.info",
-    ).run(post, JSON.stringify({ rival, day, meet, start, pitch }));
+    ).run(post, JSON.stringify({ rival, day, meet, start, pitch, demoRoster }));
     for (const row of db
       .prepare("SELECT member FROM attendance WHERE post=?")
       .all(post)) {

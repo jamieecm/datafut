@@ -52,6 +52,7 @@ export function validateEntry(input: unknown) {
 
 export type Member = { id: string; name: string; coach?: boolean };
 export type Match = {
+  demoRoster?: Member[];
   rival: string;
   day: string;
   meet: string;

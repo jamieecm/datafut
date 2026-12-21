@@ -39,7 +39,7 @@ export function MatchFields({
   change: (m: Match) => void;
 }) {
   const field = (
-    key: Exclude<keyof Match, "ids">,
+    key: Exclude<keyof Match, "ids" | "demoRoster">,
     label: string,
     type = "text",
     placeholder = "",
