@@ -27,7 +27,8 @@ const goalsByName = new Map(Object.entries(leagueGoals));
 const gf = matches.flatMap(m=>m.goals);
 const ga = matches.reduce((n,m)=>n+m.against,0);
 
-export default function TeamSections({venue,opponent,readOnly,player,nickname,account,children}:{
+export default function TeamSections({linkedName,squadNames,venue,opponent,readOnly,player,nickname,account,children}:{
+  linkedName?:string; squadNames?:string[];
   venue:string; opponent:string; readOnly:boolean;
   player:Player|null; nickname:string; account:string; children:ReactNode;
 }) {
@@ -63,10 +64,10 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     return ()=>window.clearTimeout(load);
   },[key]);
   const minutes=Math.ceil((next-now)/60000);
-  const { members, ownName } = buildSquad(nickname,player);
+  const { members, ownName } = buildSquad(linkedName,player,squadNames);
   const roster = members.map((p,i)=>{
     const id=i+1;
-    const name = id === 14 ? ownName : p?.name || nickname;
+    const name = id === 14 && ownName ? ownName : p?.name || nickname;
     const scores=[
       goalsByName.get(name) ?? 0,count(matches.flatMap(m=>m.assists),id),
       count(matches.map(m=>m.mvp),id),id===1?2:0,
@@ -75,8 +76,8 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     ];
     return {id,p,name,scores};
   });
-  const name=(id:number)=>roster[id-1].name;
-  const chosen=roster[selected-1];
+  const name=(id:number)=>roster[id-1]?.name ?? "—";
+  const chosen=roster[selected-1] ?? roster[0];
   const card=chosen.p && rating(chosen.p);
   const ranking=roster.filter(row=>row.scores[metric]>0).sort((a,b)=>b.scores[metric]-a.scores[metric]);
   const upcoming = <section className={panel}>
@@ -126,17 +127,17 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
     </div>}
     {tab===1 && <div className="grid items-start gap-5 md:grid-cols-[minmax(260px,330px)_1fr]">
       <div className="mx-auto w-full max-w-[330px]" aria-live="polite">
-        {chosen.p && card ? <PlayerCard identity={chosen.id===14 ? account : undefined} nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
+        {chosen.p && card ? <PlayerCard identity={linkedName && chosen.id===14 ? account : undefined} nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
           stats={{...card.attributes,overall:card.overall}} rarity={card.rarity}/> : <p>No se pudo cargar tu carta. Vuelve a intentarlo.</p>}
         <p className="mt-3 text-center text-sm">{chosen.scores[0]} goles · {chosen.scores[1]} asistencias · {chosen.scores[2]} MVP</p>
       </div>
       <section className={panel}><h2 className={heading}>Plantilla · {roster.length} jugadores</h2>
-        <div className="max-h-[470px] overflow-y-auto">{[roster[13],...roster.filter(row=>row.id!==14)].map(({id,name,p,scores})=>
+        <div className="max-h-[470px] overflow-y-auto">{(linkedName && roster[13] ? [roster[13],...roster.filter(row=>row.id!==14)] : roster).map(({id,name,p,scores})=>
           <button key={id} onClick={()=>pick(id)} aria-pressed={selected===id}
             className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-white/5 aria-pressed:bg-green-400/10 aria-pressed:text-green-300">
             <span className="w-6 text-gray-400">{id}</span><span className="w-10 font-bold">{p?.position}</span>
-            <span className="min-w-0 flex-1 truncate">{name}{id===14?" (tú)":id===3?" · Capitán":id===7?" · Subcapitán":""}
-              <small className="block text-gray-400">{id===14?options[answer]:id<=10?"Disponible":id===11?"Baja":"Por confirmar"}</small>
+            <span className="min-w-0 flex-1 truncate">{name}{id===14&&linkedName?" (tú)":id===3?" · Capitán":id===7?" · Subcapitán":""}
+              <small className="block text-gray-400">{id===14&&linkedName?options[answer]:id<=10?"Disponible":id===11?"Baja":"Por confirmar"}</small>
             </span><b>{scores[6]||"—"} OVR</b>
           </button>)}</div>
       </section>
@@ -150,7 +151,7 @@ export default function TeamSections({venue,opponent,readOnly,player,nickname,ac
       {ranking.map(row=><button key={row.id} className="flex w-full cursor-pointer gap-4 border-b border-white/10 py-4 text-left text-sm hover:text-green-300"
         onClick={()=>{pick(row.id);select(1);}}>
         <span>{ranking.findIndex(r=>r.scores[metric]===row.scores[metric])+1}.</span>
-        <span className="flex-1">{row.name}{row.id===14?" (tú)":""}</span>
+        <span className="flex-1">{row.name}{row.id===14&&linkedName?" (tú)":""}</span>
         <strong>{row.scores[metric]}{metric===4?"%":""}</strong>
       </button>)}
     </section>}

@@ -39,7 +39,7 @@ export function MatchFields({
   change: (m: Match) => void;
 }) {
   const field = (
-    key: Exclude<keyof Match, "ids" | "demoRoster">,
+    key: Exclude<keyof Match, "ids" | "archive">,
     label: string,
     type = "text",
     placeholder = "",
@@ -127,7 +127,7 @@ export function MatchCard({
   const [reason, setReason] = useState("");
   const [sending, send] = useState(false);
   const players = attendance?.players || [];
-  const mine = players.find((p) => p.id === viewer.id);
+  const mine = players.find((p) => p.self);
   const groups = [
     players.filter((p) => p.status === choices[0]),
     players.filter((p) => p.status === choices[1]),
@@ -296,7 +296,7 @@ export function MatchCard({
                   <div className="df-between" key={p.id}>
                     <div>
                       {p.name}
-                      {p.id === viewer.id ? " (Tú)" : ""}
+                      {p.self ? " (Tú)" : ""}
                       {p.reason && <small>{p.reason}</small>}
                       {i === 2 && <small>{p.status || "Sin respuesta"}</small>}
                     </div>

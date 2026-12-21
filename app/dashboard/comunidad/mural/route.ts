@@ -1,6 +1,5 @@
-import { roster } from "../roster";
 import { createClient } from "@/src/lib/supabase/server";
-import { openWall, wall } from "../store";
+import { wall } from "../store";
 
 const headers = {
   "Cache-Control": "private, no-store",
@@ -9,13 +8,16 @@ const headers = {
 const reject = (status: number) => new Response(null, { status, headers });
 async function handle(request: Request) {
   const url = new URL(request.url);
-  if (process.env.NODE_ENV !== "development") return reject(404);
+
   const write = request.method === "POST";
   if (
     write &&
     (request.headers.get("x-datafut") !== "vestuario" ||
       request.headers.get("origin") !==
-        url.protocol + "//" + request.headers.get("host"))
+        (request.headers.get("x-forwarded-proto")?.split(",")[0] ||
+          url.protocol.slice(0, -1)) +
+          "://" +
+          request.headers.get("host"))
   )
     return reject(403);
   const supabase = await createClient();
@@ -34,34 +36,21 @@ async function handle(request: Request) {
   const body = write ? await request.json().catch(() => null) : null;
   if (write && (typeof body?.op !== "string" || typeof body?.key !== "string"))
     return reject(400);
-  const db = openWall();
+
   try {
-    const store = wall(db, {
-      roster:
-        p.role === "admin" && body?.op === "save" && body?.input?.match
-          ? await roster(supabase, p.team_id)
-          : [],
-      id: user.id,
-      name: p.nickname,
-      team: p.team_id,
-      role: p.role,
-    });
-    if (write && body.op === "share")
-      return Response.json(store.share(body.key), { headers });
-    if (write) store.mutate(body.op, body.key, body.input);
+    const store = wall(supabase, p.team_id, p.role);
     const photo = url.searchParams.get("foto");
-    if (photo) {
-      const bytes = store.image(photo);
-      return bytes
-        ? new Response(new Uint8Array(bytes), {
-            headers: { ...headers, "Content-Type": "image/jpeg" },
-          })
-        : reject(404);
-    }
-    return Response.json(
-      url.searchParams.has("unread") ? store.unread() : store.list(),
-      { headers },
-    );
+    if (!write && photo)
+      return new Response(await store.image(photo), {
+        headers: { ...headers, "Content-Type": "image/jpeg" },
+      });
+    const op = write
+      ? body.op
+      : url.searchParams.has("unread")
+        ? "unread"
+        : "list";
+    const result = await store.run(op, body?.key || "", body?.input);
+    return Response.json(result, { headers });
   } catch (e) {
     const code = e instanceof Error ? e.message : "";
     return reject(
@@ -71,10 +60,10 @@ async function handle(request: Request) {
           ? 404
           : code === "invalid"
             ? 400
-            : 500,
+            : code === "upload"
+              ? 502
+              : 500,
     );
-  } finally {
-    db.close();
   }
 }
 export async function GET(request: Request) {

@@ -19,3 +19,14 @@ export async function selectAcademy(): Promise<string> {
   revalidatePath("/dashboard/mi-equipo");
   return "";
 }
+
+export async function processLink(action:"request"|"cancel"|"approve"|"reject", id:string): Promise<string> {
+  const {supabase,profile,confirmed,problem}=await loadAcademy();
+  const messages = {request:"Solicitud enviada.",cancel:"Solicitud cancelada.",approve:"Ficha vinculada.",reject:"Solicitud rechazada."};
+  if(!confirmed||problem||!["admin","player"].includes(profile.role)||!Object.hasOwn(messages,action)||
+    (["approve","reject"].includes(action)&&profile.role!=="admin"))return "Acción no permitida.";
+  const {error}=await supabase.rpc("process_player_link",{p_action:action,p_id:id});
+  revalidatePath("/dashboard/mi-equipo");
+  if(error)return error.code==="23505"?"Ya existe una solicitud o vinculación.":"No se pudo completar la operación. Verifica que la ficha siga disponible.";
+  return messages[action];
+}
