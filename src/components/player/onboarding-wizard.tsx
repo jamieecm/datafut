@@ -222,6 +222,7 @@ export default function OnboardingWizard({
 
   function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
     setError("");
+    if (processingBackground || loading) return;
 
     const file = e.target.files?.[0];
     if (!file) return;
@@ -352,12 +353,27 @@ export default function OnboardingWizard({
       }
 
       let finalAvatar = avatar;
+      let photoToUpload = photo;
 
-      if (photo) {
+      if (photoToUpload && !backgroundRemoved) {
+        currentStep = "quitar el fondo de la fotografia";
+        setProcessingBackground(true);
+        try {
+          photoToUpload = await removeImageBackground(photoToUpload);
+          if (photoPreview.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
+          setPhotoPreview(URL.createObjectURL(photoToUpload));
+          setPhoto(photoToUpload);
+          setBackgroundRemoved(true);
+        } finally {
+          setProcessingBackground(false);
+        }
+      }
+
+      if (photoToUpload) {
         currentStep = "subir la fotografía";
-        const extension = photo.type === "image/png"
+        const extension = photoToUpload.type === "image/png"
           ? "png"
-          : photo.type === "image/webp"
+          : photoToUpload.type === "image/webp"
             ? "webp"
             : "jpg";
 
@@ -365,8 +381,8 @@ export default function OnboardingWizard({
 
         const { error: uploadError } = await supabase.storage
           .from("player-avatars")
-          .upload(filePath, photo, {
-            contentType: photo.type,
+          .upload(filePath, photoToUpload, {
+            contentType: photoToUpload.type,
             cacheControl: "3600",
             upsert: false,
           });
@@ -847,6 +863,7 @@ export default function OnboardingWizard({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handlePhotoChange}
+                  disabled={processingBackground || loading}
                   className="sr-only"
                 />
               </label>

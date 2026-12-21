@@ -2,10 +2,8 @@ const MAX_OUTPUT_SIZE = 5 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 1440;
 const RETRY_IMAGE_EDGE = 1080;
 
-const MEDIAPIPE_WASM_URL =
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
-const SELFIE_SEGMENTER_MODEL_URL =
-  "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+const MEDIAPIPE_WASM_URL = "/mediapipe";
+const SELFIE_SEGMENTER_MODEL_URL = "/selfie-segmenter.tflite";
 
 type VisionModule = typeof import("@mediapipe/tasks-vision");
 type ImageSegmenterInstance = Awaited<
@@ -41,7 +39,10 @@ function filterTensorflowInfoLog() {
 }
 
 function loadVisionModule() {
-  visionModulePromise ??= import("@mediapipe/tasks-vision");
+  visionModulePromise ??= import("@mediapipe/tasks-vision").catch((error: unknown) => {
+    visionModulePromise = null;
+    throw error;
+  });
   return visionModulePromise;
 }
 
@@ -103,27 +104,69 @@ async function renderTransparentPng(
   return canvasToPng(output);
 }
 
+type DecodedPhoto = {
+  image: CanvasImageSource;
+  width: number;
+  height: number;
+  dispose: () => void;
+};
+
+async function decodePhoto(file: File): Promise<DecodedPhoto> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return { image: bitmap, width: bitmap.width, height: bitmap.height, dispose: () => bitmap.close() };
+    } catch {
+      // Some mobile browsers cannot decode a File through createImageBitmap.
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("No se pudo leer la fotografia en este navegador."));
+      image.src = url;
+    });
+    return {
+      image, width: image.naturalWidth, height: image.naturalHeight,
+      dispose: () => URL.revokeObjectURL(url),
+    };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  }
+}
+
 export async function removeImageBackground(file: File): Promise<File> {
-  if (typeof window === "undefined" || typeof createImageBitmap === "undefined") {
-    throw new Error("Tu navegador no admite el procesamiento de fotografías.");
+  if (typeof window === "undefined") {
+    throw new Error("El procesamiento requiere un navegador.");
   }
 
   const restoreConsoleError = filterTensorflowInfoLog();
-  let bitmap: ImageBitmap | null = null;
+  let decoded: DecodedPhoto | null = null;
   let segmenter: ImageSegmenterInstance | null = null;
+  let stage = "leer la fotografía";
 
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const dimensions = getOutputDimensions(bitmap.width, bitmap.height, MAX_IMAGE_EDGE);
+    decoded = await decodePhoto(file);
+    const mobile = window.matchMedia("(pointer: coarse)").matches;
+    const maxEdge = mobile ? 1024 : MAX_IMAGE_EDGE;
+    const dimensions = getOutputDimensions(decoded.width, decoded.height, maxEdge);
     const source = document.createElement("canvas");
     source.width = dimensions.width;
     source.height = dimensions.height;
     const sourceContext = source.getContext("2d");
     if (!sourceContext) throw new Error("No se pudo leer la fotografía.");
-    sourceContext.drawImage(bitmap, 0, 0, dimensions.width, dimensions.height);
+    sourceContext.drawImage(decoded.image, 0, 0, dimensions.width, dimensions.height);
+    decoded.dispose();
+    decoded = null;
 
+    stage = "cargar el procesador de imagen";
     const { FilesetResolver, ImageSegmenter } = await loadVisionModule();
     const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
+    stage = "iniciar el modelo de eliminación de fondo";
     segmenter = await ImageSegmenter.createFromOptions(vision, {
       baseOptions: {
         modelAssetPath: SELFIE_SEGMENTER_MODEL_URL,
@@ -134,6 +177,7 @@ export async function removeImageBackground(file: File): Promise<File> {
       outputCategoryMask: true,
     });
 
+    stage = "separar la persona del fondo";
     const result = segmenter.segment(source);
     try {
       const labels = segmenter.getLabels();
@@ -174,12 +218,13 @@ export async function removeImageBackground(file: File): Promise<File> {
         );
       }
 
+      stage = "preparar la imagen transparente";
       let png = await renderTransparentPng(
         source,
         maskValues,
         maskWidth,
         maskHeight,
-        MAX_IMAGE_EDGE
+        maxEdge
       );
 
       if (png.size > MAX_OUTPUT_SIZE) {
@@ -188,7 +233,7 @@ export async function removeImageBackground(file: File): Promise<File> {
           maskValues,
           maskWidth,
           maskHeight,
-          RETRY_IMAGE_EDGE
+          Math.min(RETRY_IMAGE_EDGE, maxEdge)
         );
       }
 
@@ -205,9 +250,12 @@ export async function removeImageBackground(file: File): Promise<File> {
       result.confidenceMasks?.forEach((mask) => mask.close());
       result.categoryMask?.close();
     }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+    throw new Error(`No se pudo ${stage}.${detail ? ` ${detail}` : ""}`, { cause: error });
   } finally {
     segmenter?.close();
-    bitmap?.close();
+    decoded?.dispose();
     restoreConsoleError();
   }
 }
