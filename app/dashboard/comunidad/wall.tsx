@@ -226,7 +226,7 @@ function Composer({
   const camera = useRef<HTMLInputElement>(null);
   const patch = (changes: Partial<Edit>) =>
     update((old) => ({ ...old, ...changes }));
-  const roster = initial.match?.demoRoster ?? viewer.roster ?? [];
+  const roster = viewer.roster ?? [];
   const match = data.match;
   const issue = () =>
     match ? problem(match) : data.title.trim() ? "" : "Escribe un título.";
@@ -498,15 +498,17 @@ async function request(op?: string, key = "", input?: unknown) {
   );
   if (!r.ok)
     throw Error(
-      r.status === 400
-        ? "Revisa los datos y recarga la plantilla si ha cambiado."
-        : r.status === 403
-          ? "No tienes permisos para esta acción."
-          : r.status === 401
-            ? "Vuelve a iniciar sesión."
-            : r.status === 413
-              ? "Reduce el tamaño de las fotos."
-              : "No se pudo actualizar el mural. Inténtalo nuevamente.",
+      r.status === 502
+        ? "No pudimos subir las fotos. Revisa tu conexión y vuelve a intentarlo."
+        : r.status === 400
+          ? "Revisa los datos y recarga la plantilla si ha cambiado."
+          : r.status === 403
+            ? "No tienes permisos para esta acción."
+            : r.status === 401
+              ? "Vuelve a iniciar sesión."
+              : r.status === 413
+                ? "Reduce el tamaño de las fotos."
+                : "No se pudo actualizar el mural. Inténtalo nuevamente.",
     );
   return (await r.json()) as Entry[];
 }
@@ -673,11 +675,7 @@ function Publication({
                 ? "Fijado · " + post.category
                 : post.category}
           </span>
-          {post.match?.demoRoster ? (
-            <small className="vestuario-new">Ejemplo local</small>
-          ) : (
-            !seen && !draft && <small className="vestuario-new">Nuevo</small>
-          )}
+          {!seen && !draft && <small className="vestuario-new">Nuevo</small>}
           {admin && (
             <details className="vestuario-menu">
               <summary aria-label="Opciones de publicación">
@@ -688,13 +686,13 @@ function Publication({
                   e.currentTarget.closest("details")?.removeAttribute("open")
                 }
               >
-                <button onClick={edit}>Editar</button>
+                {!post.match?.archive && <button onClick={edit}>Editar</button>}
                 {!draft && (
                   <button disabled={busy} onClick={() => act("pin")}>
                     {post.pinned ? "Desfijar" : "Fijar en el mural"}
                   </button>
                 )}
-                {post.attendance && !draft && (
+                {post.attendance && !post.match?.archive && !draft && (
                   <button
                     disabled={busy}
                     onClick={() => act("close", !post.attendance?.closed)}

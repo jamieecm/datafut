@@ -18,15 +18,11 @@ const templates = [
   ["MC",72,65,76,74,65,70]
 ] satisfies [PlayerPosition,number,number,number,number,number,number][];
 
-export function buildSquad(nickname:string, player:Player|null) {
-  // Presentation aliases only. The signed-in card always comes from the current session.
-  const alias = nickname.trim().toUpperCase();
-  const ownName = names.find(name => name === alias ||
-    (alias === "LENY" && name === "LENISS CESPEDES A.") ||
-    (alias === "JAIME" && name === "JAIME CARRASCO M.")) ?? nickname;
-  const others = names.filter(name => name !== ownName);
+export function buildSquad(ownName:string|undefined, player:Player|null, squadNames?:string[]) {
+  const source=squadNames?.length ? squadNames : names;
+  const others=source.filter(name=>name!==ownName);
   const members: (Player|null)[] = others.map((name,index) => {
-    const i = index < 13 ? index : index + 1;
+    const i = !ownName || index < 13 ? index : index + 1;
     const [position,pace,shooting,passing,dribbling,defending,physical] = templates[index % templates.length];
     const color = position==="POR" ? "#7842ad" : "#09523d";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
@@ -36,7 +32,7 @@ export function buildSquad(nickname:string, player:Player|null) {
     return { name, position, avatar:"data:image/svg+xml,"+encodeURIComponent(svg),
       attributes:{pace,shooting,passing,dribbling,defending,physical} };
   });
-  members.splice(13, 0, player);
+  if(ownName) members.splice(13, 0, player);
   return { members, ownName };
 }
 

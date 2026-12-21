@@ -52,7 +52,7 @@ export function validateEntry(input: unknown) {
 
 export type Member = { id: string; name: string; coach?: boolean };
 export type Match = {
-  demoRoster?: Member[];
+  archive?: { confirmed: string[]; absent: string[] };
   rival: string;
   day: string;
   meet: string;
@@ -60,7 +60,11 @@ export type Match = {
   pitch: string;
   ids: string[];
 };
-export type Answer = Member & { status: string; reason?: string };
+export type Answer = Member & {
+  self: boolean;
+  status: string;
+  reason?: string;
+};
 export type Attendance = { closed: boolean; players: Answer[] };
 export const choices = ["Asistiré", "No asistiré", "Por confirmar"];
 export function problem(m: Match) {

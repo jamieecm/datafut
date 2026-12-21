@@ -5,16 +5,14 @@ export async function roster(
   team: string,
 ): Promise<Member[]> {
   const { data, error } = await client
-    .from("profiles")
-    .select("id,nickname,role")
+    .from("team_players")
+    .select("id,full_name")
     .eq("team_id", team)
-    .eq("onboarding_completed", true)
-    .in("role", ["player", "admin", "coach"])
-    .order("nickname");
+    .eq("is_active", true)
+    .order("full_name");
   if (error) return [];
   return data.map((p) => ({
     id: p.id,
-    name: p.nickname || "Jugador",
-    coach: p.role === "coach",
+    name: p.full_name,
   }));
 }

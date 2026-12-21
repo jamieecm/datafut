@@ -1,3 +1,4 @@
+import {loadLinks} from "./links";
 import TeamSections from "./team-sections";
 import { isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
@@ -23,7 +24,9 @@ export default function Page() {
 }
 
 async function Team() {
-  const { supabase, user, profile, team: academy, confirmed: assigned, problem } = await loadAcademy();
+  const context=await loadAcademy();
+  const { supabase, user, profile, team: academy, confirmed: assigned, problem } = context;
+  const links=assigned&&!problem?await loadLinks(context):null;
   const nickname = profile.nickname?.trim() || "Jugador";
   const stats = assigned ? await supabase.from("player_stats")
     .select("pace, shooting, passing, dribbling, defending, physical")
@@ -48,7 +51,8 @@ async function Team() {
             <div className="border-l border-white/15 pl-6"><strong className="text-4xl">17</strong><p className="text-xs">Puntos</p></div>
           </div>
         </section>
-        <TeamSections venue={academy?.match_venue} opponent={academy?.match_opponent}
+        {links?.panel}
+        <TeamSections linkedName={links?.own} squadNames={links?.names} venue={academy?.match_venue} opponent={academy?.match_opponent}
           readOnly={profile.role === "coach"} player={player} nickname={nickname} account={user.id}>
           <section className={panel}>
             <h2 className={title}><Trophy size={17}/>Tabla de posiciones</h2>
