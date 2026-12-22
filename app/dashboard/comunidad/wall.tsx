@@ -2,6 +2,7 @@
 import { compress } from "./compress";
 import { MatchFields, MatchCard, matchDefaults } from "./calls";
 import { problem } from "./model";
+import { LoadingSkeletonContent } from "@/src/components/ui/route-loading-skeleton";
 
 import {
   useCallback,
@@ -865,7 +866,11 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
             </button>
           ))}
         </nav>
-        {!entries && !error && <p role="status">Cargando publicaciones…</p>}
+        {!entries && !error && (
+          <div>
+            <LoadingSkeletonContent />
+          </div>
+        )}
         {entries && !filtered.length && (
           <section className="vestuario-empty">
             <Shirt size={34} />
