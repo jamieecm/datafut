@@ -384,3 +384,14 @@ button {
     transform: none !important;
   }
 }
+
+.card-presentation {
+  position: relative;
+  cursor: zoom-in;
+}
+
+.card-presentation:focus-visible {
+  outline: 2px solid #83ed71;
+  outline-offset: 3px;
+  border-radius: 1rem;
+}

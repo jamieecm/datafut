@@ -15,7 +15,7 @@ export default function PlayerCardArt({ colors }: { colors: CardColors }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const ref = (name: string) => `url(#${id}-${name})`;
   return (
-    <svg aria-hidden="true" viewBox="0 0 350 560" preserveAspectRatio="xMidYMid meet"
+    <svg data-card-art="" aria-hidden="true" viewBox="0 0 350 560" preserveAspectRatio="xMidYMid meet"
       style={{ pointerEvents: "none", position: "absolute", inset: 0, height: "100%", width: "100%", overflow: "hidden" }}>
       <defs>
         <clipPath id={`${id}-clip`}><path d={outline}/></clipPath>

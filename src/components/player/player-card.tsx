@@ -25,7 +25,6 @@ type PlayerCardProps = {
   avatarUrl: string;
   stats: PlayerStats;
   rarity?: CardRarity;
-  identity?: string;
 };
 
 const styles: Record<CardRarity, CardColors & { label: string; subtitle: string; glow: string }> = {
@@ -47,7 +46,7 @@ const styles: Record<CardRarity, CardColors & { label: string; subtitle: string;
   },
 };
 
-export default function PlayerCard({ nickname, position, avatarUrl, stats, rarity = "BRONZE", identity }: PlayerCardProps) {
+export default function PlayerCard({ nickname, position, avatarUrl, stats, rarity = "BRONZE" }: PlayerCardProps) {
   const style = styles[rarity];
   const TierIcon = rarity === "MVP" ? Crown : rarity === "GOLD" ? Sparkles : Star;
   const attributes = [
@@ -82,22 +81,22 @@ export default function PlayerCard({ nickname, position, avatarUrl, stats, rarit
   };
 
   return (
-    <CardPresentation identity={identity}>
+    <CardPresentation filename={nickname}>
     <article style={layout.card}>
       <PlayerCardArt colors={style}/>
       <div style={layout.content}>
         <header style={layout.header}>
           <div style={layout.rating}>
             <div style={layout.overall}>
-              <strong style={{ fontSize: "14cqw", fontWeight: 900, letterSpacing: "-.07em" }}>{stats.overall}</strong>
-              <span style={{ fontSize: "2.8cqw", fontWeight: 900 }}>OVR</span>
+              <strong data-card-text="" style={{ fontSize: "14cqw", fontWeight: 900, letterSpacing: "-.07em" }}>{stats.overall}</strong>
+              <span data-card-text="" style={{ fontSize: "2.8cqw", fontWeight: 900 }}>OVR</span>
             </div>
-            <strong style={{ marginTop: "1cqw", fontSize: "5cqw", lineHeight: 1 }}>{position}</strong>
-            <span style={{ marginTop: ".8cqw", fontSize: "3cqw", lineHeight: 1.2, color: "white" }}>{getPlayerPositionName(position)}</span>
+            <strong data-card-text="" style={{ marginTop: "1cqw", fontSize: "5cqw", lineHeight: 1 }}>{position}</strong>
+            <span data-card-text="" style={{ marginTop: ".8cqw", fontSize: "3cqw", lineHeight: 1.2, color: "white" }}>{getPlayerPositionName(position)}</span>
           </div>
           <div style={layout.tier}>
             <Image src="/escudo-academia.png" alt="Escudo de Academia Fútbol" width={36} height={36} style={layout.crest}/>
-            <span style={layout.badge}><TierIcon size={12}/>{style.label}</span>
+            <span style={layout.badge}><TierIcon size={12}/><span data-card-text="">{style.label}</span></span>
           </div>
         </header>
         <div style={layout.portrait}>
@@ -105,20 +104,20 @@ export default function PlayerCard({ nickname, position, avatarUrl, stats, rarit
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatarUrl} alt={`Fotografía de ${nickname}`} style={layout.image}/>
           ) : (
-            <span style={{ fontSize: "20cqw", fontWeight: 900, opacity: .75 }}>{nickname.charAt(0).toUpperCase()}</span>
+            <span data-card-text="" style={{ fontSize: "20cqw", fontWeight: 900, opacity: .75 }}>{nickname.charAt(0).toUpperCase()}</span>
           )}
         </div>
         <div style={layout.name}>
-          <h2 style={{ margin: 0, fontSize: "8cqw", lineHeight: 1.1, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase" }}>{nickname}</h2>
+          <h2 data-card-text="" style={{ margin: 0, fontSize: "8cqw", lineHeight: 1.1, fontWeight: 900, letterSpacing: ".04em", textTransform: "uppercase" }}>{nickname}</h2>
         </div>
         <div style={layout.attributes}>
           {attributes.map(([label, value]) => (
             <div key={label}>
-              <div style={layout.attributeLabel}><span>{label}</span><strong style={{ color: "white" }}>{value}</strong></div>
+              <div style={layout.attributeLabel}><span data-card-text="">{label}</span><strong data-card-text="" style={{ color: "white" }}>{value}</strong></div>
             </div>
           ))}
         </div>
-        <p style={{ margin: 0, textAlign: "center", fontSize: "2.4cqw", fontWeight: 900,
+        <p data-card-text="" style={{ margin: 0, textAlign: "center", fontSize: "2.4cqw", fontWeight: 900,
           letterSpacing: ".16em", color: style.light }}>ACADEMIA FUTBOL</p>
       </div>
     </article>

@@ -18,10 +18,12 @@ const templates = [
   ["MC",72,65,76,74,65,70]
 ] satisfies [PlayerPosition,number,number,number,number,number,number][];
 
-export function buildSquad(ownName:string|undefined, player:Player|null, squadNames?:string[]) {
+export function buildSquad(ownName:string|undefined, player:Player|null, squadNames?:string[], cards?:Record<string, Player | null>) {
   const source=squadNames?.length ? squadNames : names;
   const others=source.filter(name=>name!==ownName);
   const members: (Player|null)[] = others.map((name,index) => {
+    if (cards && Object.prototype.hasOwnProperty.call(cards, name)) return cards[name];
+    if (squadNames?.length) return null;
     const i = !ownName || index < 13 ? index : index + 1;
     const [position,pace,shooting,passing,dribbling,defending,physical] = templates[index % templates.length];
     const color = position==="POR" ? "#7842ad" : "#09523d";
@@ -32,8 +34,12 @@ export function buildSquad(ownName:string|undefined, player:Player|null, squadNa
     return { name, position, avatar:"data:image/svg+xml,"+encodeURIComponent(svg),
       attributes:{pace,shooting,passing,dribbling,defending,physical} };
   });
-  if(ownName) members.splice(13, 0, player);
-  return { members, ownName };
+  const memberNames = [...others];
+  if(ownName) {
+    members.splice(13, 0, player);
+    memberNames.splice(13, 0, ownName);
+  }
+  return { members, memberNames, ownName };
 }
 
 // Shirt numbers identify simulated events. Number 14 belongs to the signed-in player.

@@ -52,7 +52,7 @@ async function Team() {
           </div>
         </section>
         {links?.panel}
-        <TeamSections linkedName={links?.own} squadNames={links?.names} venue={academy?.match_venue} opponent={academy?.match_opponent}
+        <TeamSections linkedName={links?.own} squadNames={links?.names} cards={links?.cards} venue={academy?.match_venue} opponent={academy?.match_opponent}
           readOnly={profile.role === "coach"} player={player} nickname={nickname} account={user.id}>
           <section className={panel}>
             <h2 className={title}><Trophy size={17}/>Tabla de posiciones</h2>

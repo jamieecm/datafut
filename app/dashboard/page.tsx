@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowRight, ChartNoAxesColumn, ClipboardList, Goal, Sparkles, Target, Trophy, Shirt } from "lucide-react";
 
 import PlayerCard, { type PlayerStats } from "@/src/components/player/player-card";
-import { calculatePlayerRating, isPlayerPosition, type PlayerAttributes } from "@/src/lib/player/rating";
+import { calculatePlayerRating, isPlayerPosition, validatePlayerAttributes, type PlayerAttributes } from "@/src/lib/player/rating";
 import { createClient } from "@/src/lib/supabase/server";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 
@@ -32,13 +32,29 @@ async function DashboardContent() {
 
   const [profileResult, statsResult] = await Promise.all([
     supabase.from("profiles").select("nickname, position, avatar_url, onboarding_completed, role").eq("id", user.id).maybeSingle(),
-    supabase.from("player_stats").select("pace, shooting, passing, dribbling, defending, physical").eq("player_id", user.id).single(),
+    supabase.from("player_stats").select("pace, shooting, passing, dribbling, defending, physical").eq("player_id", user.id).maybeSingle(),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: stats, error: statsError } = statsResult;
   if (profileError || !profile || !profile.onboarding_completed) redirect("/onboarding");
-  if (statsError || !stats) throw new Error("No fue posible cargar las estadísticas del jugador.");
-  if (typeof profile.position !== "string" || !isPlayerPosition(profile.position)) throw new Error("La posición guardada del jugador no es válida.");
+  if (statsError || !stats || !validatePlayerAttributes(stats).valid ||
+      typeof profile.position !== "string" || !isPlayerPosition(profile.position)) {
+    return <main className="min-h-screen bg-[#080c09] px-4 pt-8 pb-28 text-white">
+      <section className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-[#101610] p-6">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#8af276]">Tu temporada</p>
+        <h1 className="mt-2 text-2xl font-black">Tarjeta aún no disponible</h1>
+        <p className="mt-3 text-sm text-gray-300">
+          {statsError ? "No pudimos consultar tus estadísticas. Intenta de nuevo." :
+            !stats ? "Todavía no encontramos estadísticas guardadas para tu jugador." :
+            "Los datos de tu tarjeta están incompletos. Revisa tu perfil."}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a href="/dashboard" className="rounded-xl bg-[#8af276] px-4 py-2 text-sm font-bold text-black">Reintentar</a>
+          <Link href="/dashboard/perfil" className="rounded-xl border border-white/15 px-4 py-2 text-sm font-bold">Ver perfil</Link>
+        </div>
+      </section>
+    </main>;
+  }
 
   const position = profile.position;
   const attributes: PlayerAttributes = { pace: stats.pace, shooting: stats.shooting, passing: stats.passing, dribbling: stats.dribbling, defending: stats.defending, physical: stats.physical };
@@ -57,7 +73,7 @@ async function DashboardContent() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)] xl:gap-7">
           <aside className="mx-auto w-full max-w-[350px] space-y-4 lg:mx-0">
-            <PlayerCard identity={user.id} nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
+            <PlayerCard nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
             
           </aside>
 

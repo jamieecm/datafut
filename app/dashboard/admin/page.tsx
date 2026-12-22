@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import { access } from "@/src/lib/access";
 import Editor from "./editor";
+import MemberList from "./member-list";
 
 export default function Page() {
   return <Suspense fallback={null}><Administration /></Suspense>;
@@ -25,15 +26,13 @@ async function Administration() {
         <Editor venue={team.data.match_venue} opponent={team.data.match_opponent}/>
       </section> : <p>No se pudo consultar el equipo.</p>}
       <section className={panel}>
-        <h2 className="mb-4 font-bold">Integrantes del equipo</h2>
+        <h2 className="mb-1 text-xl font-black">Integrantes del equipo</h2>
+        <p className="mb-5 text-sm text-gray-400">Consulta los perfiles y roles del equipo.</p>
         {members.error && <p>No se pudo consultar la plantilla.</p>}
-        {members.data?.map(m=>{
-          const editable=m.id===user.id || ["coach","player"].includes(m.role);
-          const row=<span className="inline-flex gap-4 text-sm">{m.nickname}{m.id===user.id?" (tú)":""}<span className="text-[#8af276]">{labels[m.role]}</span></span>;
-          return editable ? <details key={m.id} className="border-t border-white/10 py-4">
-            <summary className="cursor-pointer">{row}</summary><Editor member={m} manage={m.id!==user.id}/>
-          </details> : <div className="border-t border-white/10 py-4" key={m.id}>{row}</div>;
-        })}
+        <MemberList members={(members.data || []).map(m=>({
+          id:m.id, nickname:m.nickname, role:m.role, position:m.position,
+          self:m.id===user.id, editable:m.id===user.id || ["coach","player"].includes(m.role)
+        }))}/>
       </section>
     </div>
   </main>;
