@@ -1,4 +1,5 @@
 "use client";
+import { compress } from "./compress";
 import { MatchFields, MatchCard, matchDefaults } from "./calls";
 import { problem } from "./model";
 
@@ -193,19 +194,6 @@ const blank: Edit = {
   id: "",
   photos: [],
 };
-
-async function compress(file: File) {
-  if (!file.type.startsWith("image/") || file.size > 24 * 1024 * 1024)
-    throw Error("Usa fotos de hasta 24 MB.");
-  const bitmap = await createImageBitmap(file);
-  const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
-  canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.82);
-}
 
 function Composer({
   initial,
