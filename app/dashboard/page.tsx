@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ChartNoAxesColumn, ClipboardList, Goal, Sparkles, Target, Trophy, Shirt } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, ClipboardList, Goal, Target, Trophy, Shirt } from "lucide-react";
+import PageHeading from "@/src/components/dashboard/page-heading";
 
 import PlayerCard, { type PlayerStats } from "@/src/components/player/player-card";
 import { calculatePlayerRating, isPlayerPosition, validatePlayerAttributes, type PlayerAttributes } from "@/src/lib/player/rating";
@@ -39,8 +40,8 @@ async function DashboardContent() {
   if (profileError || !profile || !profile.onboarding_completed) redirect("/onboarding");
   if (statsError || !stats || !validatePlayerAttributes(stats).valid ||
       typeof profile.position !== "string" || !isPlayerPosition(profile.position)) {
-    return <main className="min-h-screen bg-[#080c09] px-4 pt-8 pb-28 text-white">
-      <section className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-[#101610] p-6">
+    return <main className="min-h-screen bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
+      <section className="max-w-xl rounded-2xl border border-white/10 bg-[#101610] p-6">
         <p className="text-xs font-bold uppercase tracking-widest text-[#8af276]">Tu temporada</p>
         <h1 className="mt-2 text-2xl font-black">Tarjeta aún no disponible</h1>
         <p className="mt-3 text-sm text-gray-300">
@@ -68,8 +69,8 @@ async function DashboardContent() {
     <main className="relative min-h-screen overflow-hidden bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
       <div className="pointer-events-none absolute -left-48 top-40 h-[420px] w-[420px] rounded-full bg-[#36d414]/[0.06] blur-[140px]" />
       <div className="pointer-events-none absolute -right-48 top-[620px] h-[460px] w-[460px] rounded-full bg-emerald-400/[0.035] blur-[150px]" />
-      <div className="relative mx-auto max-w-7xl pb-8 pt-0">
-        <header className="mb-6"><p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8af276]"><Sparkles size={13}/> Tu temporada</p><h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">¡Hola, {nickname}!</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-gray-400">Este es tu centro de desarrollo. Revisa tu carta, mejora tus habilidades y sigue avanzando.</p></header>
+      <div className="relative dashboard-page-container pb-8 pt-0">
+        <PageHeading label="Tu temporada" title={`¡Hola, ${nickname}!`} description="Este es tu centro de desarrollo. Revisa tu carta, mejora tus habilidades y sigue avanzando." />
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)] xl:gap-7">
           <aside className="mx-auto w-full max-w-[350px] space-y-4 lg:mx-0">
@@ -90,7 +91,7 @@ async function DashboardContent() {
               </div>
             </section>
             <Link href="/dashboard/progreso" className="flex flex-col gap-3 rounded-2xl border border-sky-300/10 bg-sky-300/[.035] p-4 transition hover:bg-sky-300/[.06] sm:flex-row sm:items-center sm:justify-between sm:p-5">
-              <div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-300/10 text-sky-200"><ChartNoAxesColumn size={17}/></span><div><h2 className="text-xs font-bold">Tu atributo más fuerte: {attributeLabels[bestAttribute[0]] ?? bestAttribute[0]}</h2><p className="mt-1 text-[10px] leading-4 text-gray-400">{bestAttribute[1]} puntos · consulta tus estadísticas para ver cómo potenciar tu perfil.</p></div></div><span className="inline-flex items-center gap-1 pl-12 text-[10px] font-bold text-sky-200 sm:pl-0">Ver mis stats <ArrowRight size={13}/></span>
+              <div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-300/10 text-sky-200"><ChartNoAxesColumn size={17}/></span><div><h2 className="text-xs font-bold">Tu atributo más fuerte: {attributeLabels[bestAttribute[0]] ?? bestAttribute[0]}</h2><p className="mt-1 text-[10px] leading-4 text-gray-400">{bestAttribute[1]} puntos · consulta tus estadísticas para ver cómo potenciar tu perfil.</p></div></div><span className="inline-flex items-center gap-1 pl-12 text-[10px] font-bold text-sky-200 sm:pl-0">Ver mis estadísticas <ArrowRight size={13}/></span>
             </Link>
           </section>
         </div>

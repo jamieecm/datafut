@@ -237,6 +237,25 @@ button {
 }
 
 /* Dashboard navigation and player cards */
+.dashboard-content-gutter {
+  min-width: 0;
+  background: #080c09;
+}
+
+@media (min-width: 640px) {
+  .dashboard-content-gutter { padding-inline: 4px; }
+}
+
+@media (min-width: 1280px) {
+  .dashboard-content-gutter { padding-inline: 8px; }
+}
+
+.dashboard-page-container {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
 ::view-transition {
   pointer-events: none;
 }

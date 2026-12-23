@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Activity, ArrowUpRight, Award, Target, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Award, Target, TrendingUp } from "lucide-react";
 
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
+import PageHeading from "@/src/components/dashboard/page-heading";
 
 import {
   calculatePlayerRating,
@@ -61,16 +62,8 @@ async function ProgressContent() {
 
   return (
     <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-7">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#73e563]">
-            <Activity size={14} /> Desarrollo del jugador
-          </span>
-          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Mis estadísticas</h1>
-          <p className="mt-2 text-sm text-gray-400">
-            {getPlayerPositionName(position)} · evolución de tus seis atributos.
-          </p>
-        </header>
+      <div className="dashboard-page-container">
+        <PageHeading label="Desarrollo del jugador" title="Mis estadísticas" description={`${getPlayerPositionName(position)} · evolución de tus seis atributos.`} />
 
         <section className="grid gap-3 sm:grid-cols-3">
           <article className="rounded-2xl border border-[#36D414]/20 bg-gradient-to-br from-[#173017] to-[#101610] p-5">

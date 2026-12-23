@@ -12,9 +12,9 @@ import { access } from "@/src/lib/access";
 const baseItems = [
   { href: "/dashboard", label: "Mi carta", icon: CreditCard },
   { href: "/dashboard/mi-equipo", label: "Mi equipo", icon: Shield },
-  { href: "/dashboard/progreso", label: "Stats", icon: ChartNoAxesColumn },
-  { href: "/dashboard/desafios", label: "Desafíos", icon: Target },
+  { href: "/dashboard/progreso", label: "Estadísticas", icon: ChartNoAxesColumn },
   { href: "/dashboard/comunidad", label: "Vestuario", icon: Shirt },
+  { href: "/dashboard/desafios", label: "Desafíos", icon: Target },
   { href: "/dashboard/tecnico", label: "Modo DT", icon: ClipboardList },
 ];
 

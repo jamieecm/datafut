@@ -6,6 +6,7 @@ import { compress } from "./compress";
 import { MatchFields, MatchCard, matchDefaults } from "./calls";
 import { problem } from "./model";
 import { LoadingSkeletonContent } from "@/src/components/ui/route-loading-skeleton";
+import PageHeading from "@/src/components/dashboard/page-heading";
 
 import {
   useCallback,
@@ -846,19 +847,15 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
   );
   return (
     <main className="vestuario-wall">
-      <div className="vestuario-wrap">
-        <header className="vestuario-head">
-          <div>
-            <h1>Vestuario</h1>
-            <p>Toda la actualidad de {viewer.team}</p>
-          </div>
+      <div className="dashboard-page-container vestuario-wrap">
+        <PageHeading label="Comunidad del equipo" title="Vestuario" description={`Toda la actualidad de ${viewer.team}`}>
           {admin && (
             <button className="vestuario-primary" onClick={() => edit(blank)}>
               <Plus size={19} />
               Nueva publicación
             </button>
           )}
-        </header>
+        </PageHeading>
         {error && <p role="alert">{error}</p>}
         {lead && render(lead)}
         <nav className="vestuario-filters" aria-label="Filtrar publicaciones">

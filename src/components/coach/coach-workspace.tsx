@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Activity, AlertTriangle, ArrowDownLeft, ArrowUpRight, CalendarDays, Check, ChevronDown, ClipboardList, Clock3, Goal, LayoutGrid, MessageSquareText, Plus, Radio, Save, Shield, Users, type LucideIcon } from "lucide-react";
 import { initialSquad, initialWeek, type FormationId, type MatchEvent, type PlayerAvailability, type SessionPlan, type SquadPlayer } from "@/src/lib/coach/types";
+import PageHeading from "@/src/components/dashboard/page-heading";
 
 type Section = "Pizarra" | "Plantilla" | "Rival y plan" | "Partido" | "Microciclo";
 const sections: { id: Section; icon: typeof LayoutGrid }[] = [
@@ -81,11 +82,10 @@ export default function CoachWorkspace({ editable }: { editable: boolean }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl">
-      <header className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div><span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#8af276]"><Activity size={14}/> Espacio del cuerpo técnico</span><h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Modo Técnico <span className="text-[#78eb68]">DT</span></h1><p className="mt-2 text-sm text-gray-400">Prepara, dirige y revisa cada partido desde un solo lugar.</p></div>
+    <div className="dashboard-page-container">
+      <PageHeading label="Espacio del cuerpo técnico" title="Modo Técnico DT" description="Prepara, dirige y revisa cada partido desde un solo lugar.">
         <div className="flex items-center gap-3 rounded-2xl border border-[#36d414]/20 bg-[#36d414]/[0.05] p-3 sm:px-4"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#36d414]/10 text-[#88ed75]"><Goal size={20}/></div><div><p className="text-[9px] font-bold uppercase tracking-[0.15em] text-gray-500">Próximo partido · fecha 9</p><p className="text-sm font-black">Academia FC <span className="text-gray-500">vs.</span> Unión San Miguel</p><p className="text-[11px] text-gray-400">Sáb 21 nov · 16:00 · Estadio Municipal</p></div></div>
-      </header>
+      </PageHeading>
       <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Users} label="Plantilla disponible" value={`${available.length} / ${squad.length}`} detail="jugadores habilitados" color="text-emerald-300" />
         <Stat icon={AlertTriangle} label="Carga alta" value={String(highLoad.length)} detail={highLoad.map((p) => p.name.split(" ")[0]).join(" · ")} color="text-amber-200" />

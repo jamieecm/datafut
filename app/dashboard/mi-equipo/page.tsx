@@ -4,6 +4,7 @@ import TeamSections from "./team-sections";
 import { isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
+import PageHeading from "@/src/components/dashboard/page-heading";
 import { Shield, Trophy } from "lucide-react";
 import { loadAcademy } from './academy';
 import TeamPicker from './team-picker';
@@ -37,11 +38,10 @@ async function Team() {
     attributes: stats.data
   } : null;
   return <main className="min-h-screen bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
-    <div className="mx-auto max-w-7xl space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-black tracking-tight">Mi Equipo</h1>
+    <div className="dashboard-page-container space-y-5">
+      <PageHeading label="Tu equipo" title="Mi Equipo" description="Consulta tu plantilla, partidos y clasificación.">
         {assigned && <span className="text-xs text-amber-200">Datos deportivos simulados</span>}
-      </header>
+      </PageHeading>
       {problem ? <p role="alert" className={panel}>{problem}</p> : !assigned ? <TeamPicker nickname={nickname} /> : <>
         <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-lime-200/15 bg-gradient-to-r from-[#173b21] to-[#102217] p-6">
           <div className="flex items-center gap-4"><Shield className="text-[#8af276]" size={42}/>

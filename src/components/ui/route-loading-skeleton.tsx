@@ -23,7 +23,7 @@ export default function RouteLoadingSkeleton({
       aria-live="polite"
       className="min-h-screen bg-[#080c09] px-4 py-8 pb-32 text-white sm:px-6"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="dashboard-page-container">
         <p className="mb-8 text-sm font-semibold text-gray-400">{message}</p>
         <LoadingSkeletonContent />
       </div>

@@ -6,6 +6,7 @@ import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-playe
 import { access } from "@/src/lib/access";
 import Editor from "./editor";
 import MemberList from "./member-list";
+import PageHeading from "@/src/components/dashboard/page-heading";
 
 export default function Page() {
   return <Suspense fallback={null}><Administration /></Suspense>;
@@ -21,10 +22,9 @@ async function Administration() {
     supabase.from("team_players").select("id,profile_id,full_name,team_duty").eq("team_id",profile.team_id).eq("is_active",true).order("full_name"),
     supabase.rpc("team_role_history").order("event_id",{ascending:false})
   ]);
-  return <main className="min-h-screen bg-[#080c09] px-4 pt-6 pb-28 text-white">
-    <div className="mx-auto max-w-4xl space-y-5">
-      <p className="text-xs font-bold uppercase tracking-widest text-[#8af276]">{labels[profile.role]} · {profile.nickname}</p>
-      <h1 className="text-3xl font-black">Administración</h1>
+  return <main className="min-h-screen bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
+    <div className="dashboard-page-container space-y-5">
+      <PageHeading label="Gestión del equipo" title="Administración" description={`${labels[profile.role]} · ${profile.nickname}`} />
       {team.data ? <section className={panel}>
         <h2 className="font-bold">{team.data.slug==="academia"?"ACADEMIA SR":team.data.name} · Próximo partido</h2>
         <Editor venue={team.data.match_venue} opponent={team.data.match_opponent}/>

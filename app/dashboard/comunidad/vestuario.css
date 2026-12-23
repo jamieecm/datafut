@@ -2,11 +2,21 @@
   min-height: 100vh;
   background: #080c09;
   color: #f5f7f5;
-  padding: 32px 24px 110px;
+  padding: 20px 16px 112px;
+}
+@media (min-width: 640px) {
+  .vestuario-wall { padding: 32px 24px 112px; }
+}
+@media (min-width: 1280px) {
+  .vestuario-wall { padding-bottom: 40px; }
 }
 .vestuario-wrap {
-  max-width: 1152px;
-  margin: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.vestuario-wall .dashboard-page-heading {
+  margin-bottom: 24px;
 }
 .vestuario-head,
 .vestuario-bar,
@@ -465,9 +475,6 @@
   right: auto;
 }
 @media (max-width: 760px) {
-  .vestuario-wall {
-    padding: 20px 15px 110px;
-  }
   .vestuario-grid {
     grid-template-columns: minmax(0, 1fr);
   }

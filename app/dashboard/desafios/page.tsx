@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Activity, Target } from "lucide-react";
+import { Target } from "lucide-react";
 
 import ChallengeBoard from "@/src/components/dashboard/challenge-board";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
+import PageHeading from "@/src/components/dashboard/page-heading";
 import { getAuthenticatedPlayer } from "@/src/lib/player/get-authenticated-player";
 import { calculatePlayerRating, isPlayerPosition, type PlayerAttributes } from "@/src/lib/player/rating";
 
@@ -46,12 +47,8 @@ async function ChallengesContent() {
 
   return (
     <main className="min-h-screen bg-[#080c09] px-4 py-5 pb-28 text-white sm:px-6 sm:py-8 xl:pb-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-6">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#b4f17c]"><Activity size={14} /> Mejora semana a semana</span>
-          <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Desafíos del jugador</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">Completa ejercicios concretos, fortalece tus atributos y haz crecer tu Player Card.</p>
-        </header>
+      <div className="dashboard-page-container">
+        <PageHeading label="Mejora semana a semana" title="Desafíos del jugador" description="Completa ejercicios concretos, fortalece tus atributos y haz crecer tu Player Card." />
 
         <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#36D414]/15 bg-[#36D414]/[0.04] p-4">
           <Target size={18} className="mt-0.5 shrink-0 text-[#78eb68]" />
