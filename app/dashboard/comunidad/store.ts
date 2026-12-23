@@ -84,13 +84,21 @@ export function wall(client: Client, team: string, role: string) {
         };
         await remove(removed);
         entries.forEach(restoreArchive);
-        if (op === "share") return share(entries[0]);
-        return entries.map((post) => ({
+        const visible = entries.map((post) => ({
           ...post,
           photos: post.photos.map(
             (file) => photoPrefix + file.slice(team.length + 1),
           ),
         }));
+        if (op !== "share") return visible;
+        if (role !== "admin") throw Error("forbidden");
+        const post = visible[0];
+        if (!post || post.draft || post.id !== key) throw Error("missing");
+        if (post.match) return share(post);
+        return {
+          text: [post.title, post.body].filter(Boolean).join("\n\n"),
+          photos: post.photos,
+        };
       } catch (e) {
         await remove(uploaded);
         throw e;

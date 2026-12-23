@@ -1,4 +1,7 @@
 "use client";
+import BirthdayCard from "../mi-equipo/birthday-card";
+import { useBirthdays } from "../mi-equipo/use-birthdays";
+import SharePost from "./share-post";
 import { compress } from "./compress";
 import { MatchFields, MatchCard, matchDefaults } from "./calls";
 import { problem } from "./model";
@@ -733,6 +736,7 @@ function Publication({
           admin && <ShareCall id={id} busy={busy} />
         ) : (
           <>
+            {admin && <SharePost key={JSON.stringify([post.title,post.body,post.photos])} post={post} />}
             <div className="vestuario-foot">
               <b>{player ? "Reacciona" : "Reacciones"}</b>
               {admin && (
@@ -791,6 +795,7 @@ function Publication({
 export default function Wall({ viewer }: { viewer: Viewer }) {
   const admin = viewer.role === "admin";
   const [entries, set] = useState<Entry[] | null>(null);
+  const birthdays = useBirthdays(true);
   const [filter, choose] = useState("Todo");
   const [editor, edit] = useState<Edit | null>(null);
   const [error, fail] = useState("");
@@ -827,6 +832,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
       ? p.draft
       : !p.draft && (filter === "Todo" || p.category === filter),
   );
+  const celebrations = filter === "Todo" || filter === "Comunicados" ? birthdays : [];
   const lead = filtered.find((p) => p.pinned);
   const render = (p: Entry) => (
     <Publication
@@ -871,7 +877,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
             <LoadingSkeletonContent />
           </div>
         )}
-        {entries && !filtered.length && (
+        {entries && !filtered.length && !celebrations.length && (
           <section className="vestuario-empty">
             <Shirt size={34} />
             <h2>
@@ -891,6 +897,12 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
           </section>
         )}
         <div className="vestuario-grid">
+          {celebrations.map(person => (
+            <section key={person.id} className="vestuario-card p-5">
+              <h2 className="mb-4 text-center">¡Feliz cumpleaños, {person.full_name.split(" ")[0]}!</h2>
+              <BirthdayCard name={person.full_name} player={person.card}/>
+            </section>
+          ))}
           {filtered.filter((p) => p !== lead).map(render)}
         </div>
       </div>
