@@ -238,16 +238,11 @@ button {
 
 /* Dashboard navigation and player cards */
 .dashboard-content-gutter {
+  width: 100%;
+  max-width: 1328px;
   min-width: 0;
+  margin-inline: auto;
   background: #080c09;
-}
-
-@media (min-width: 640px) {
-  .dashboard-content-gutter { padding-inline: 4px; }
-}
-
-@media (min-width: 1280px) {
-  .dashboard-content-gutter { padding-inline: 8px; }
 }
 
 .dashboard-page-container {

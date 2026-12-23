@@ -10,7 +10,7 @@ export default function DashboardLayout({
 }>) {
   return (
     <>
-      <div className="min-h-screen xl:pl-60">
+      <div className="min-h-screen bg-[#080c09] xl:pl-60">
         <div className="dashboard-content-gutter"><DashboardMotion>{children}</DashboardMotion></div>
       </div>
       <Suspense fallback={null}><Navigation /></Suspense>
