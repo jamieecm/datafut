@@ -1,4 +1,5 @@
 import {loadLinks} from "./links";
+import PhotoBank from "./photo-bank";
 import TeamSections from "./team-sections";
 import { isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
@@ -52,7 +53,8 @@ async function Team() {
           </div>
         </section>
         {links?.panel}
-        <TeamSections linkedName={links?.own} squadNames={links?.names} cards={links?.cards} venue={academy?.match_venue} opponent={academy?.match_opponent}
+        <TeamSections duties={links?.duties} photoBank={profile.role === "admin" && links?.photoMembers ? <PhotoBank members={links.photoMembers}/> : null}
+          linkedName={links?.own} squadNames={links?.names} cards={links?.cards} venue={academy?.match_venue} opponent={academy?.match_opponent}
           readOnly={profile.role === "coach"} player={player} nickname={nickname} account={user.id}>
           <section className={panel}>
             <h2 className={title}><Trophy size={17}/>Tabla de posiciones</h2>
