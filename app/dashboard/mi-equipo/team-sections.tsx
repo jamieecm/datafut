@@ -1,4 +1,6 @@
 "use client";
+import BirthdayCard from "./birthday-card";
+import { useBirthdays } from "./use-birthdays";
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,6 +34,8 @@ export default function TeamSections({linkedName,squadNames,cards,venue,opponent
   venue:string; opponent:string; readOnly:boolean;
   player:Player|null; nickname:string; account:string; children:ReactNode;
 }) {
+  const birthdays = useBirthdays();
+  const celebrates = (name:string) => birthdays.some(p => p.full_name === name);
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const params = useSearchParams();
@@ -130,7 +134,7 @@ export default function TeamSections({linkedName,squadNames,cards,venue,opponent
     </div>}
     {tab===1 && <div className="grid items-start gap-5 md:grid-cols-[minmax(260px,330px)_1fr]">
       <div className="mx-auto w-full max-w-[330px]" aria-live="polite">
-        {chosen.p && card ? <PlayerCard nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
+        {celebrates(chosen.name) ? <BirthdayCard name={chosen.name} player={chosen.p}/> : chosen.p && card ? <PlayerCard nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
           stats={{...card.attributes,overall:card.overall}} rarity={card.rarity}/> : <p>La tarjeta de este jugador aún no está disponible. Intenta actualizar las tarjetas.</p>}
         <p className="mt-3 text-center text-sm">{chosen.scores[0]} goles · {chosen.scores[1]} asistencias · {chosen.scores[2]} MVP</p>
       </div>
@@ -144,7 +148,7 @@ export default function TeamSections({linkedName,squadNames,cards,venue,opponent
           <button key={id} onClick={()=>pick(id)} aria-pressed={selected===id}
             className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-white/5 aria-pressed:bg-green-400/10 aria-pressed:text-green-300">
             <span className="w-6 text-gray-400">{id}</span><span className="w-10 font-bold">{p?.position}</span>
-            <span className="min-w-0 flex-1 truncate">{name}{id===ownId?" (tú)":id===3?" · Capitán":id===7?" · Subcapitán":""}
+            <span className="min-w-0 flex-1 truncate">{celebrates(name) && <span aria-label="Cumpleaños">🎂 </span>}{name}{id===ownId?" (tú)":id===3?" · Capitán":id===7?" · Subcapitán":""}
               <small className="block text-gray-400">{id===ownId?options[answer]:id<=10?"Disponible":id===11?"Baja":"Por confirmar"}</small>
             </span><b>{scores[6]||"—"} OVR</b>
           </button>)}</div>
