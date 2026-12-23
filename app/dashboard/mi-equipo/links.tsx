@@ -12,7 +12,7 @@ export async function loadLinks({
   const [squad, requests] = await Promise.all([
     supabase
       .from("team_players")
-      .select("id,full_name,profile_id,is_active")
+      .select("id,full_name,profile_id,is_active,team_duty")
       .eq("team_id", team)
       .order("full_name"),
     supabase
@@ -72,5 +72,9 @@ export async function loadLinks({
         }
       />
     ) : null;
-  return { own, names, cards, panel };
+  const photoMembers = admin ? players.filter(p => p.is_active).map(p => ({
+    id: String(p.id), name: String(p.full_name), mine: p.profile_id === user.id,
+  })) : undefined;
+  const duties = Object.fromEntries(players.filter(p=>p.is_active && p.team_duty).map(p=>[p.full_name, p.team_duty]));
+  return { own, names, cards, panel, photoMembers, duties };
 }
