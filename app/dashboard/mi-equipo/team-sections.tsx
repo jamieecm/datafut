@@ -47,6 +47,7 @@ export default function TeamSections({duties,photoBank,linkedName,squadNames,car
     window.history.replaceState(null, "", url);
   }
   const [selected,pick] = useState(14);
+  const [expandedPlayer, expandPlayer] = useState<number | null>(null);
   const [metric,rank] = useState(0);
   const [now,tick] = useState(0);
   const [answer,respond] = useState(2);
@@ -85,7 +86,16 @@ export default function TeamSections({duties,photoBank,linkedName,squadNames,car
   });
   const name=(id:number)=>roster[id-1]?.name ?? "—";
   const chosen=roster[selected-1] ?? (ownId ? roster[ownId-1] : undefined) ?? roster[0];
-  const card=chosen.p && rating(chosen.p);
+  function previewCard(row: (typeof roster)[number]) {
+    const ratingData = row.p && rating(row.p);
+    return <>
+      {celebrates(row.name) ? <BirthdayCard name={row.name} player={row.p}/> : row.p && ratingData ?
+        <PlayerCard nickname={row.p.name} position={row.p.position} avatarUrl={row.p.avatar}
+          stats={{...ratingData.attributes,overall:ratingData.overall}} rarity={ratingData.rarity}/> :
+        <p className="text-sm text-gray-400">La tarjeta de este jugador aún no está disponible. Intenta actualizar las tarjetas.</p>}
+      <p className="mt-3 text-center text-sm text-gray-300">{row.scores[0]} goles · {row.scores[1]} asistencias · {row.scores[2]} MVP</p>
+    </>;
+  }
   const ranking=roster.filter(row=>row.scores[metric]>0).sort((a,b)=>b.scores[metric]-a.scores[metric]);
   const upcoming = <section className={panel}>
     <h2 className={heading}>Próximo partido</h2>
@@ -134,25 +144,31 @@ export default function TeamSections({duties,photoBank,linkedName,squadNames,car
     </div>}
     {tab===1 && photoBank}
     {tab===1 && <div className="grid items-start gap-5 md:grid-cols-[minmax(260px,330px)_1fr]">
-      <div className="mx-auto w-full max-w-[330px]" aria-live="polite">
-        {celebrates(chosen.name) ? <BirthdayCard name={chosen.name} player={chosen.p}/> : chosen.p && card ? <PlayerCard nickname={chosen.p.name} position={chosen.p.position} avatarUrl={chosen.p.avatar}
-          stats={{...card.attributes,overall:card.overall}} rarity={card.rarity}/> : <p>La tarjeta de este jugador aún no está disponible. Intenta actualizar las tarjetas.</p>}
-        <p className="mt-3 text-center text-sm">{chosen.scores[0]} goles · {chosen.scores[1]} asistencias · {chosen.scores[2]} MVP</p>
+      <div className="hidden w-full max-w-[330px] md:block" aria-live="polite">
+        {previewCard(chosen)}
       </div>
-      <section className={panel}><div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <section className="min-w-0 rounded-2xl border border-white/10 bg-white/[.03] p-3 sm:p-5"><div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className={heading+" mb-0"}>Plantilla · {roster.length} jugadores</h2>
         <button type="button" className={controls} disabled={refreshing} onClick={()=>startRefresh(()=>router.refresh())}>
           {refreshing ? "Actualizando…" : "Actualizar tarjetas"}
         </button>
       </div>
-        <div className="max-h-[470px] overflow-y-auto">{(ownId && roster[ownId-1] ? [roster[ownId-1],...roster.filter(row=>row.id!==ownId)] : roster).map(({id,name,p,scores})=>
-          <button key={id} onClick={()=>pick(id)} aria-pressed={selected===id}
-            className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-left text-sm hover:bg-white/5 aria-pressed:bg-green-400/10 aria-pressed:text-green-300">
-            <span className="w-6 text-gray-400">{id}</span><span className="w-10 font-bold">{p?.position}</span>
-            <span className="min-w-0 flex-1 truncate">{celebrates(name) && <span aria-label="Cumpleaños">🎂 </span>}{name}{id===ownId?" (tú)":""}{duties?.[name] && <small className="block text-lime-200">{duties[name]==="captain_delegate"?"Capitán y Delegado":duties[name]==="captain"?"Capitán":"Delegado"}</small>}
-              <small className="block text-gray-400">{id===ownId?options[answer]:id<=10?"Disponible":id===11?"Baja":"Por confirmar"}</small>
-            </span><b>{scores[6]||"—"} OVR</b>
-          </button>)}</div>
+      <p className="mb-3 text-xs text-gray-400 md:hidden">Toca un jugador para ver su carta.</p>
+        <div className="space-y-1 md:max-h-[470px] md:overflow-y-auto">{(ownId && roster[ownId-1] ? [roster[ownId-1],...roster.filter(row=>row.id!==ownId)] : roster).map(row=>{
+          const {id,name,p,scores}=row;
+          return <div key={id} className="min-w-0">
+            <button type="button" onClick={()=>{pick(id); expandPlayer(current=>current===id?null:id);}} aria-pressed={selected===id} aria-expanded={expandedPlayer===id}
+              className="flex min-h-14 w-full cursor-pointer items-center gap-2 rounded-xl border border-transparent px-2 py-2 text-left text-sm hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#8af276] aria-pressed:border-green-400/20 aria-pressed:bg-green-400/10 aria-pressed:text-green-300 sm:gap-3">
+              <span className="w-5 shrink-0 text-xs text-gray-400">{id}</span>
+              <span className="w-9 shrink-0 text-xs font-bold text-[#8af276]">{p?.position || "—"}</span>
+              <span className="min-w-0 flex-1 break-words font-semibold">{celebrates(name) && <span aria-label="Cumpleaños">🎂 </span>}{name}{id===ownId?" (tú)":""}{duties?.[name] && <small className="block font-normal text-lime-200">{duties[name]==="captain_delegate"?"Capitán y Delegado":duties[name]==="captain"?"Capitán":"Delegado"}</small>}
+                <small className="block font-normal text-gray-400">{id===ownId?options[answer]:id<=10?"Disponible":id===11?"Baja":"Por confirmar"}</small>
+              </span><b className="shrink-0 text-xs tabular-nums">{scores[6]||"—"} OVR</b>
+              <span className="text-gray-400 md:hidden" aria-hidden="true">{expandedPlayer===id?"−":"+"}</span>
+            </button>
+            {expandedPlayer===id && <div className="mx-auto max-w-[330px] px-2 py-4 md:hidden">{previewCard(row)}</div>}
+          </div>;
+        })}</div>
       </section>
     </div>}
     {tab===2 && <section className={panel}>
