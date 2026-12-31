@@ -4,7 +4,9 @@ import { useState } from "react";
 import { Copy, Download, Share2 } from "lucide-react";
 import type { Entry } from "./model";
 
-async function prepare(post: Entry): Promise<ShareData> {
+import StoryShare from "./story-share";
+
+async function verifiedPost(post: Entry) {
   const response = await fetch("/dashboard/comunidad/mural", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-datafut": "vestuario" },
@@ -21,19 +23,23 @@ async function prepare(post: Entry): Promise<ShareData> {
     throw Error(
       "La publicación cambió. Actualiza el mural antes de compartir.",
     );
+  return { text, photos };
+}
+
+async function photoBlob(url: string) {
+  const image = await fetch(url, { cache: "no-store" });
+  if (!image.ok || !image.headers.get("content-type")?.startsWith("image/jpeg"))
+    throw Error("No se pudo preparar la foto. Inténtalo de nuevo.");
+  return image.blob();
+}
+
+async function prepare(post: Entry): Promise<ShareData> {
+  const { text, photos } = await verifiedPost(post);
   if (!photos.length || !navigator.share || !navigator.canShare)
     return { text };
   const files = await Promise.all(
     photos.map(async (url, i) => {
-      const image = await fetch(url, { cache: "no-store" });
-      if (
-        !image.ok ||
-        !image.headers.get("content-type")?.startsWith("image/jpeg")
-      )
-        throw Error(
-          "No se pudieron preparar todas las fotos. Inténtalo de nuevo.",
-        );
-      return new File([await image.blob()], fileName(i), {
+      return new File([await photoBlob(url)], fileName(i), {
         type: "image/jpeg",
       });
     }),
@@ -122,8 +128,17 @@ export default function SharePost({ post }: { post: Entry }) {
           ? "Preparando…"
           : ready
             ? "Abrir menú para compartir"
-            : "Compartir"}
+            : "Compartir por WhatsApp"}
       </button>
+      {post.photos.length > 0 && (
+        <StoryShare
+          count={post.photos.length}
+          disabled={pending}
+          load={async (index) =>
+            photoBlob((await verifiedPost(post)).photos[index])
+          }
+        />
+      )}
       <button
         type="button"
         className="flex min-h-10 items-center justify-center gap-2 font-semibold"

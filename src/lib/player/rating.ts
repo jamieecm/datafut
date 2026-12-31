@@ -39,7 +39,15 @@ export type PlayerAttributes = {
   physical: number;
 };
 
-export type PlayerRarity = "BRONZE" | "SILVER" | "GOLD";
+export const TIERS = [
+  { code:"BRONZE", label:"Bronce", threshold:1 },
+  { code:"SILVER", label:"Plata", threshold:60 },
+  { code:"GOLD", label:"Oro", threshold:75 },
+  { code:"ELITE", label:"Élite", threshold:85 },
+  { code:"DIAMOND", label:"Diamante", threshold:90 },
+  { code:"LEGEND", label:"Leyenda", threshold:95 },
+] as const;
+export type PlayerRarity = (typeof TIERS)[number]["code"];
 
 export type PlayerRating = {
   overall: number;
@@ -55,7 +63,7 @@ export type ValidationResult = {
 type AttributeWeights = Record<keyof PlayerAttributes, number>;
 
 // Pesos iniciales por posición. Cada fila suma 100 y se aplica a atributos 1–99.
-const POSITION_WEIGHTS: Record<PlayerPosition, AttributeWeights> = {
+export const POSITION_WEIGHTS: Record<PlayerPosition, AttributeWeights> = {
   POR: {
     pace: 5,
     shooting: 5,
@@ -205,11 +213,11 @@ export function calculateOverall(
   const weights = POSITION_WEIGHTS[normalizedPosition];
   const overall = (Object.keys(weights) as (keyof PlayerAttributes)[]).reduce(
     (total, attribute) =>
-      total + attributes[attribute] * (weights[attribute] / 100),
+      total + attributes[attribute] * weights[attribute],
     0
   );
 
-  return Math.round(overall);
+  return Math.round(overall / 100);
 }
 
 export function getPlayerRarity(overall: number): PlayerRarity {
@@ -217,9 +225,7 @@ export function getPlayerRarity(overall: number): PlayerRarity {
     throw new Error("El OVR debe ser un número entero entre 1 y 99.");
   }
 
-  if (overall >= 75) return "GOLD";
-  if (overall >= 65) return "SILVER";
-  return "BRONZE";
+  return [...TIERS].reverse().find(tier => overall >= tier.threshold)!.code;
 }
 
 export function calculatePlayerRating(

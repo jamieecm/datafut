@@ -1,16 +1,13 @@
-export type PlayerTier = { label: "Plata" | "Oro"; threshold: 65 | 75 };
+import { TIERS } from "./rating";
+export type PlayerTier = (typeof TIERS)[number];
 
-export function getNextPlayerTier(overall: number): PlayerTier | null {
-  if (overall < 65) return { label: "Plata", threshold: 65 };
-  if (overall < 75) return { label: "Oro", threshold: 75 };
-  return null;
+export function getNextPlayerTier(overall:number): PlayerTier|null {
+  return TIERS.find(t=>t.threshold>overall) ?? null;
 }
 
-export function getTierProgress(overall: number): number {
-  const progress = overall < 65
-    ? Math.round((overall / 65) * 100)
-    : overall < 75
-      ? Math.round(((overall - 65) / 10) * 100)
-      : 100;
-  return Math.min(100, Math.max(0, progress));
+export function getTierProgress(overall:number): number {
+  const i=TIERS.findIndex(t=>t.threshold>overall);
+  if(i<0)return 100;
+  const start=i>0?TIERS[i-1].threshold:0;
+  return Math.max(0,Math.round(100*(overall-start)/(TIERS[i].threshold-start)));
 }

@@ -1,7 +1,8 @@
 import {loadLinks} from "./links";
 import PhotoBank from "./photo-bank";
 import TeamSections from "./team-sections";
-import { isPlayerPosition } from "@/src/lib/player/rating";
+import { Goal, Ranking } from "@/src/components/dashboard/competition";
+import { calculatePlayerRating, isPlayerPosition } from "@/src/lib/player/rating";
 import { Suspense } from "react";
 import RouteLoadingSkeleton from "@/src/components/ui/route-loading-skeleton";
 import PageHeading from "@/src/components/dashboard/page-heading";
@@ -28,6 +29,7 @@ export default function Page() {
 async function Team() {
   const context=await loadAcademy();
   const { supabase, user, profile, team: academy, confirmed: assigned, problem } = context;
+  const competition=assigned&&!problem?(await supabase.rpc("training_competition")).data:null;
   const links=assigned&&!problem?await loadLinks(context):null;
   const nickname = profile.nickname?.trim() || "Jugador";
   const stats = assigned ? await supabase.from("player_stats")
@@ -53,7 +55,10 @@ async function Team() {
           </div>
         </section>
         {links?.panel}
-        <TeamSections duties={links?.duties} photoBank={profile.role === "admin" && links?.photoMembers ? <PhotoBank members={links.photoMembers}/> : null}
+        <TeamSections
+          goal={<Goal data={competition} admin={profile.role==="admin"} nickname={nickname} team={club}/>}
+          training={<Ranking data={competition} card={player?player.position+" · "+calculatePlayerRating(player.position,player.attributes).overall+" OVR":""}/>}
+          duties={links?.duties} photoBank={profile.role === "admin" && links?.photoMembers ? <PhotoBank members={links.photoMembers}/> : null}
           linkedName={links?.own} squadNames={links?.names} cards={links?.cards} venue={academy?.match_venue} opponent={academy?.match_opponent}
           readOnly={profile.role === "coach"} player={player} nickname={nickname} account={user.id}>
           <section className={panel}>

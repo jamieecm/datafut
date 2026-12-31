@@ -1,6 +1,7 @@
 "use client";
 import BirthdayCard from "../mi-equipo/birthday-card";
 import { useBirthdays } from "../mi-equipo/use-birthdays";
+import { useAwardArt } from "./award-art";
 import SharePost from "./share-post";
 import { compress } from "./compress";
 import { MatchFields, MatchCard, matchDefaults } from "./calls";
@@ -599,7 +600,7 @@ function Publication({
   viewer: Viewer;
   featured: boolean;
   onChange: (op: string, key: string, input?: unknown) => Promise<void>;
-  edit: () => void;
+  edit: (value: Entry) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [busy, block] = useState(false);
@@ -609,6 +610,11 @@ function Publication({
   const [expanded, expand] = useState(false);
   const [error, fail] = useState("");
   const { id, seen, draft } = post;
+  const automatic = admin && draft && post.author==="DataFut · Automático";
+  const artwork = useAwardArt(automatic && !post.photos.length ? post.award : undefined, viewer.team);
+  const ready = !automatic || post.photos.length>0 || (!!artwork && artwork!=="error");
+  const prepared = automatic && ready && artwork ? {...post,photos:[artwork]} : post;
+  const preview = prepared.photos;
   useEffect(() => {
     const article = ref.current;
     if (!article || seen || draft) return;
@@ -649,11 +655,11 @@ function Publication({
         (featured && !post.match ? "vestuario-featured" : "")
       }
     >
-      {post.photos.length > 0 ? (
+      {preview.length > 0 ? (
         <Gallery
-          key={post.photos.join()}
+          key={preview.join()}
           title={post.title}
-          photos={post.photos}
+          photos={preview}
         />
       ) : featured && !post.match ? (
         <div className="vestuario-stadium" />
@@ -663,7 +669,7 @@ function Publication({
           <span className="vestuario-tag" data-type={post.category}>
             {post.pinned && <Pin size={13} />}
             {draft
-              ? "Borrador"
+              ? automatic ? "Reconocimiento automático" : "Borrador"
               : post.pinned
                 ? "Fijado · " + post.category
                 : post.category}
@@ -679,7 +685,7 @@ function Publication({
                   e.currentTarget.closest("details")?.removeAttribute("open")
                 }
               >
-                {!post.match?.archive && <button onClick={edit}>Editar</button>}
+                {!post.match?.archive && <button disabled={!ready||busy} onClick={()=>edit(prepared)}>Editar</button>}
                 {!draft && (
                   <button disabled={busy} onClick={() => act("pin")}>
                     {post.pinned ? "Desfijar" : "Fijar en el mural"}
@@ -713,7 +719,7 @@ function Publication({
           <>
             <h2>{post.title}</h2>
             <p className="vestuario-muted">
-              {post.author} · Admin · {date(post.created)}
+              {post.author}{post.author==="DataFut · Automático"?"":" · Admin"} · {date(post.created)}
             </p>
             <p>
               {expanded ? post.body : post.body.slice(0, 190)}
@@ -729,8 +735,23 @@ function Publication({
             )}
           </>
         )}{" "}
-        {draft ? (
-          <button className="vestuario-link" onClick={edit}>
+        {automatic ? (
+          <div className="mt-3 space-y-3">
+            <p className="text-sm text-amber-200">Pendiente de aprobación</p>
+            {post.award && <p className="text-sm">{post.award.name}
+              {post.award.position && " · "+post.award.position}
+              {post.award.overall && " · "+post.award.overall+" OVR"}
+              {post.award.week && " · Semana del "+post.award.week.split("-").reverse().join("/")}
+            </p>}
+            {!ready && <p>{artwork==="error"||!post.award?"No se pudo preparar la imagen. Actualiza el mural.":"Preparando imagen…"}</p>}
+            <button disabled={busy||!ready} className="vestuario-primary" onClick={()=>{
+              if(window.confirm("¿Publicar este reconocimiento en el mural del equipo?"))
+                void act("save",{...prepared,draft:false});
+            }}>Aprobar y publicar</button>
+            <button disabled={busy||!ready} className="vestuario-link" onClick={()=>edit(prepared)}>Editar</button>
+          </div>
+        ) : draft ? (
+          <button className="vestuario-link" onClick={()=>edit(post)}>
             Continuar borrador →
           </button>
         ) : post.match ? (
@@ -807,6 +828,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
       const result = await request(op, key, input);
       if (version !== serial.current) return;
       set(result);
+      if(op==="save" && !(input as Entry).draft) choose("Todo");
       fail("");
       window.dispatchEvent(
         new CustomEvent("vestuario:unread", {
@@ -841,7 +863,7 @@ export default function Wall({ viewer }: { viewer: Viewer }) {
       viewer={viewer}
       post={p}
       featured={p === lead}
-      edit={() => edit(p)}
+      edit={edit}
       onChange={refresh}
     />
   );
