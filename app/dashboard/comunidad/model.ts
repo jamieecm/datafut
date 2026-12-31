@@ -12,7 +12,13 @@ export type Viewer = {
   team: string;
   name: string;
 };
+export type Award = {
+  kind:"mvp"|"team"|"growth"|"machine"|"streak"|"tier";
+  detail:string; name:string; avatar:string|null; week:string|null;
+  position:string|null; overall:number|null;
+};
 export type Entry = {
+  award?: Award;
   match?: Match;
   attendance?: Attendance;
   id: string;

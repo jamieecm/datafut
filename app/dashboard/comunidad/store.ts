@@ -84,6 +84,13 @@ export function wall(client: Client, team: string, role: string) {
         };
         await remove(removed);
         entries.forEach(restoreArchive);
+        if (role === "admin" && entries.some(p=>p.draft && p.author==="DataFut · Automático")) {
+          const art = await client.rpc("wall_award_art");
+          if (art.error && op==="list") throw Error("database");
+          for (const post of entries) {
+            if (post.draft && art.data?.[post.id]) post.award = art.data[post.id];
+          }
+        }
         const visible = entries.map((post) => ({
           ...post,
           photos: post.photos.map(

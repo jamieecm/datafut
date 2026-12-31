@@ -38,7 +38,19 @@ const styles: Record<CardRarity, CardColors & { label: string; subtitle: string;
   },
   GOLD: {
     edge: "#d8ae4f", light: "#fff0b1", dark: "#151322", mid: "#51401d", facet: "#c59128",
-    label: "ORO", subtitle: "Élite de la academia", glow: "rgba(238,192,75,.3)",
+    label: "ORO", subtitle: "Figura de la academia", glow: "rgba(238,192,75,.3)",
+  },
+  ELITE: {
+    edge:"#c579ff",light:"#fff1ff",dark:"#170727",mid:"#521195",facet:"#aa46ed",
+    label:"ÉLITE",subtitle:"Talento excepcional",glow:"rgba(186,85,255,.6)",
+  },
+  DIAMOND: {
+    edge:"#7df6ff",light:"#efffff",dark:"#031936",mid:"#095899",facet:"#37d7ef",
+    label:"DIAMANTE",subtitle:"Clase mundial",glow:"rgba(67,220,255,.55)",
+  },
+  LEGEND: {
+    edge:"#ffca58",light:"#fff7d1",dark:"#090614",mid:"#631134",facet:"#ff773b",
+    label:"LEYENDA",subtitle:"Historia del equipo",glow:"rgba(255,159,47,.6)",
   },
   MVP: {
     edge: "#cb43e6", light: "#e6f8ff", dark: "#06112b", mid: "#173764", facet: "#21c9ec",
@@ -48,7 +60,7 @@ const styles: Record<CardRarity, CardColors & { label: string; subtitle: string;
 
 export default function PlayerCard({ nickname, position, avatarUrl, stats, rarity = "BRONZE" }: PlayerCardProps) {
   const style = styles[rarity];
-  const TierIcon = rarity === "MVP" ? Crown : rarity === "GOLD" ? Sparkles : Star;
+  const TierIcon = rarity === "MVP" || rarity === "LEGEND" ? Crown : ["GOLD","ELITE","DIAMOND"].includes(rarity) ? Sparkles : Star;
   const attributes = [
     ["RIT", stats.pace], ["TIR", stats.shooting], ["PAS", stats.passing],
     ["REG", stats.dribbling], ["DEF", stats.defending], ["FIS", stats.physical],

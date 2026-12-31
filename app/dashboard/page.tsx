@@ -1,3 +1,4 @@
+import Evolution from "@/src/components/player/evolution";
 import { access } from "@/src/lib/access";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -31,7 +32,8 @@ async function DashboardContent() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/");
 
-  const [profileResult, statsResult] = await Promise.all([
+  const [achievements, profileResult, statsResult] = await Promise.all([
+    supabase.rpc("my_achievements"),
     supabase.from("profiles").select("nickname, position, avatar_url, onboarding_completed, role").eq("id", user.id).maybeSingle(),
     supabase.from("player_stats").select("pace, shooting, passing, dribbling, defending, physical").eq("player_id", user.id).maybeSingle(),
   ]);
@@ -74,7 +76,9 @@ async function DashboardContent() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)] xl:gap-7">
           <aside className="mx-auto w-full max-w-[350px] space-y-4 lg:mx-0">
-            <PlayerCard nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
+            <Evolution promotion={achievements.data?.promotion} overall={rating.overall}>
+              <PlayerCard nickname={nickname} position={position} avatarUrl={profile.avatar_url ?? ""} stats={playerStats} rarity={rating.rarity}/>
+            </Evolution>
             
           </aside>
 

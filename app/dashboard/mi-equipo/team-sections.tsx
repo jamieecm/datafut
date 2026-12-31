@@ -29,10 +29,10 @@ const goalsByName = new Map(Object.entries(leagueGoals));
 const gf = matches.flatMap(m=>m.goals);
 const ga = matches.reduce((n,m)=>n+m.against,0);
 
-export default function TeamSections({duties,photoBank,linkedName,squadNames,cards,venue,opponent,readOnly,player,nickname,account,children}:{
+export default function TeamSections({goal,training,duties,photoBank,linkedName,squadNames,cards,venue,opponent,readOnly,player,nickname,account,children}:{
   duties?: Record<string,string>; photoBank?: ReactNode; linkedName?:string; squadNames?:string[]; cards?:Record<string, Player | null>;
   venue:string; opponent:string; readOnly:boolean;
-  player:Player|null; nickname:string; account:string; children:ReactNode;
+  player:Player|null; nickname:string; account:string; children:ReactNode; goal:ReactNode; training:ReactNode;
 }) {
   const birthdays = useBirthdays();
   const celebrates = (name:string) => birthdays.some(p => p.full_name === name);
@@ -131,6 +131,7 @@ export default function TeamSections({duties,photoBank,linkedName,squadNames,car
       {tabs.map((t,i)=><button key={t} className={controls} aria-pressed={i===tab} onClick={()=>select(i)}>{t}</button>)}
     </nav>
     {tab===0 && <div className="grid items-start gap-4 lg:grid-cols-2">
+      {goal}
       {upcoming}
       <section className={panel}><h2 className={heading}>Últimos 5 partidos</h2>
         <div className="flex gap-2">{matches.slice(-5).map((m,i)=>{
@@ -171,6 +172,7 @@ export default function TeamSections({duties,photoBank,linkedName,squadNames,car
         })}</div>
       </section>
     </div>}
+    {tab===2 && training}
     {tab===2 && <section className={panel}>
       <label className={heading}>Ranking interno
         <select className="ml-3 rounded-lg bg-[#16291a] p-2 text-white" value={metric} onChange={e=>rank(Number(e.target.value))}>

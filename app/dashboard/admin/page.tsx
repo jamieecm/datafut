@@ -1,3 +1,4 @@
+import ActivityReview from "./activity-review";
 import TeamDuties from "./team-duties";
 import RoleHistory from "./role-history";
 import { Suspense } from "react";
@@ -16,15 +17,17 @@ const labels:Record<string,string>={owner:"Propietario",admin:"Administrador",co
 async function Administration() {
   const {user,profile,supabase}=await getAuthenticatedPlayer();
   if (!access(profile.role).admin) redirect("/dashboard");
-  const [members, team, squad, history] = await Promise.all([
+  const [members, team, squad, history, pending] = await Promise.all([
     supabase.from("profiles").select("id,nickname,role,position,admin_previous_role,onboarding_completed").eq("team_id",profile.team_id).order("nickname"),
     supabase.from("teams").select("name,slug,match_venue,match_opponent").eq("id",profile.team_id).single(),
     supabase.from("team_players").select("id,profile_id,full_name,team_duty").eq("team_id",profile.team_id).eq("is_active",true).order("full_name"),
+    supabase.from("training_entries").select("*").eq("team_id",profile.team_id).eq("status","pending").order("submitted_at"),
     supabase.rpc("team_role_history").order("event_id",{ascending:false})
   ]);
   return <main className="min-h-screen bg-[#080c09] px-4 pt-5 pb-28 text-white sm:px-6 sm:pt-8 xl:pb-10">
     <div className="dashboard-page-container space-y-5">
       <PageHeading label="Gestión del equipo" title="Administración" description={`${labels[profile.role]} · ${profile.nickname}`} />
+      {profile.role==="admin" && <ActivityReview entries={pending.data} admin={user.id}/>}
       {team.data ? <section className={panel}>
         <h2 className="font-bold">{team.data.slug==="academia"?"ACADEMIA SR":team.data.name} · Próximo partido</h2>
         <Editor venue={team.data.match_venue} opponent={team.data.match_opponent}/>
